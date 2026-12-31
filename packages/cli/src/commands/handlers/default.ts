@@ -1,3 +1,4 @@
+import { vietnamese } from "@opencode/util/terminal-language"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
 import { Commands } from "../commands"
@@ -31,7 +32,13 @@ export default Runtime.handler(Commands, (input) =>
       if (!isDirectory)
         return yield* new CliError.ShowHelp({
           commandPath: [Commands.name],
-          errors: [new CliError.ValidationError({ message: `No directory or command named "${requestedDirectory}"` })],
+          errors: [
+            new CliError.ValidationError({
+              message: vietnamese
+                ? `Không có thư mục hoặc lệnh nào tên "${requestedDirectory}"`
+                : `No directory or command named "${requestedDirectory}"`,
+            }),
+          ],
         })
       process.chdir(requestedDirectory)
     }
@@ -70,7 +77,10 @@ export default Runtime.handler(Commands, (input) =>
       session !== undefined &&
       (yield* Effect.tryPromise({
         try: () =>
-          findSession(OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }), session),
+          findSession(
+            OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }),
+            session,
+          ),
         catch: (cause) => new Error(errorMessage(cause)),
       })) !== undefined
     const updater = yield* Updater.Service
