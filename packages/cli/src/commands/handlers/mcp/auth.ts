@@ -1,3 +1,4 @@
+import { t } from "../../../ui/i18n"
 import { confirm, intro, log, outro } from "@clack/prompts"
 import { Effect, Option } from "effect"
 import { OpenCode, type IntegrationInfo, type IntegrationOAuthMethod, type McpServer } from "@opencode/client"
@@ -20,7 +21,7 @@ export default Runtime.handler(
 
 const authenticate = Effect.fn("cli.mcp.auth.run")(function* (name?: string) {
   if (!name) yield* requireInteractive("Pass an MCP server name when running without an interactive terminal")
-  intro("Authenticate an MCP server")
+  intro(t("Authenticate an MCP server"))
   const { endpoint } = yield* ServerConnection.resolve()
   const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
   const integrations = yield* loadIntegrations(client)
@@ -31,7 +32,7 @@ const authenticate = Effect.fn("cli.mcp.auth.run")(function* (name?: string) {
     log.info(
       `Remote MCP servers support OAuth by default. Add one with \`opencode mcp add\` or in opencode.json:\n${exampleConfig}`,
     )
-    outro("Done")
+    outro(t("Done"))
     return
   }
 
@@ -55,7 +56,7 @@ const authenticate = Effect.fn("cli.mcp.auth.run")(function* (name?: string) {
         confirm({ message: `${integration.name} already has valid credentials. Re-authenticate?` }),
       )
       if (!again) {
-        outro("Cancelled")
+        outro(t("Cancelled"))
         return
       }
     }
@@ -71,7 +72,7 @@ const authenticate = Effect.fn("cli.mcp.auth.run")(function* (name?: string) {
     (connection) => request((signal) => client.credential.remove({ credentialID: connection.id }, { signal })),
     { discard: true },
   )
-  outro("Done")
+  outro(t("Done"))
 })
 
 const exampleConfig = `
