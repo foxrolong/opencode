@@ -1,3 +1,5 @@
+import { vietnamese } from "@opencode/util/terminal-language"
+import { t } from "../i18n"
 import { useDialog } from "../ui/dialog"
 import { DialogSelect } from "../ui/dialog-select"
 import { createMemo, createSignal } from "solid-js"
@@ -15,10 +17,10 @@ function getRelativeTime(timestamp: number): string {
   const hours = Math.floor(minutes / 60)
   const days = Math.floor(hours / 24)
 
-  if (seconds < 60) return "just now"
-  if (minutes < 60) return `${minutes}m ago`
-  if (hours < 24) return `${hours}h ago`
-  if (days < 7) return `${days}d ago`
+  if (seconds < 60) return t("just now")
+  if (minutes < 60) return vietnamese ? `${minutes} phút trước` : `${minutes}m ago`
+  if (hours < 24) return vietnamese ? `${hours} giờ trước` : `${hours}h ago`
+  if (days < 7) return vietnamese ? `${days} ngày trước` : `${days}d ago`
   return Locale.datetime(timestamp)
 }
 
@@ -46,13 +48,13 @@ export function DialogStash(props: { onSelect: (entry: StashEntry) => void }) {
         const lineCount = (entry.prompt.text.match(/\n/g)?.length ?? 0) + 1
         return {
           title: isDeleting
-            ? `Press ${shortcuts.get("stash.delete")} again to confirm`
+            ? `${t("Press")} ${shortcuts.get("stash.delete")} ${t("again to confirm")}`
             : stashPreview(entry.prompt.text),
           bg: isDeleting ? theme.background.action.destructive.focused : undefined,
           fg: isDeleting ? theme.text.action.destructive.focused : undefined,
           value: entry,
           description: getRelativeTime(entry.timestamp),
-          footer: lineCount > 1 ? `~${lineCount} lines` : undefined,
+          footer: lineCount > 1 ? `~${lineCount} ${t("lines")}` : undefined,
         }
       })
       .toReversed()
@@ -60,7 +62,7 @@ export function DialogStash(props: { onSelect: (entry: StashEntry) => void }) {
 
   return (
     <DialogSelect
-      title="Stash"
+      title={t("Stash")}
       options={options()}
       onMove={() => {
         setToDelete(undefined)
@@ -73,7 +75,7 @@ export function DialogStash(props: { onSelect: (entry: StashEntry) => void }) {
       actions={[
         {
           command: "stash.delete",
-          title: "delete",
+          title: t("delete"),
           onTrigger: (option) => {
             if (toDelete() === option.value) {
               void stash.remove(option.value).catch(toast.error)

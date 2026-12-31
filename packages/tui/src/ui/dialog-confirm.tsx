@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
 import { useNewDesigns } from "../config"
@@ -37,12 +38,14 @@ export function DialogConfirm(props: DialogConfirmProps) {
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "return", title: "Confirm dialog selection", group: "Dialog", run: () => choose(store.active) },
-      { bind: "left", title: "Previous dialog option", group: "Dialog", run: toggle },
-      { bind: "right", title: "Next dialog option", group: "Dialog", run: toggle },
-      { bind: "tab", title: "Next dialog option", group: "Dialog", run: toggle },
-      { bind: "shift+tab", title: "Previous dialog option", group: "Dialog", run: toggle },
-      ...(newDesigns() ? [{ bind: "escape", title: "Cancel", group: "Dialog", run: () => choose("cancel") }] : []),
+      { bind: "return", title: t("Confirm dialog selection"), group: t("Dialog"), run: () => choose(store.active) },
+      { bind: "left", title: t("Previous dialog option"), group: t("Dialog"), run: toggle },
+      { bind: "right", title: t("Next dialog option"), group: t("Dialog"), run: toggle },
+      { bind: "tab", title: t("Next dialog option"), group: t("Dialog"), run: toggle },
+      { bind: "shift+tab", title: t("Previous dialog option"), group: t("Dialog"), run: toggle },
+      ...(newDesigns()
+        ? [{ bind: "escape", title: t("Cancel"), group: t("Dialog"), run: () => choose("cancel") }]
+        : []),
     ],
   }))
   return (
@@ -50,7 +53,14 @@ export function DialogConfirm(props: DialogConfirmProps) {
       header={<DialogHeader title={props.title} />}
       buttons={
         <DialogButtons
-          buttons={keys.map((key) => ({ label: Locale.titlecase(props.label?.[key] ?? key), run: () => choose(key) }))}
+          buttons={keys.map((key) => ({
+            label: props.label?.[key]
+              ? Locale.titlecase(props.label[key])
+              : key === "confirm"
+                ? t("Confirm")
+                : t("Cancel"),
+            run: () => choose(key),
+          }))}
           active={keys.indexOf(store.active)}
           onActive={(index) => setStore("active", keys[index]!)}
         />

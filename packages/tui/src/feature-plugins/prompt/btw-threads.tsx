@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import { createMemo, createSignal, onMount } from "solid-js"
 import { DialogSelect } from "../../ui/dialog-select"
 import { useDialog } from "../../ui/dialog"
@@ -46,15 +47,17 @@ export function DialogSideThreads(props: {
       .sort((a, b) => b.time.updated - a.time.updated || b.time.created - a.time.created),
   )
   const options = createMemo(() => [
-    { title: "New question…", value: NEW, category: "Ask" },
+    { title: t("New question…"), value: NEW, category: t("Ask") },
     ...threads().map((thread) => {
       const deleting = toDelete() === thread.id
       const attention = (data.session.permission.list(thread.id)?.length ?? 0) > 0 ? ("permission" as const) : false
       const unread = props.unread(thread.id)
       return {
-        title: deleting ? `Press ${shortcuts.get("session.delete")} again to confirm` : (thread.title ?? "/btw"),
+        title: deleting
+          ? `${t("Press")} ${shortcuts.get("session.delete")} ${t("again to confirm")}`
+          : (thread.title ?? "/btw"),
         value: thread.id,
-        category: "Side questions",
+        category: t("Side questions"),
         footer: Locale.datetime(thread.time.created),
         bg: deleting ? theme.background.action.destructive.focused : undefined,
         fg: deleting ? theme.text.action.destructive.focused : undefined,
@@ -71,7 +74,7 @@ export function DialogSideThreads(props: {
   return (
     <DialogSelect
       title="/btw"
-      placeholder="Search side questions"
+      placeholder={t("Search side questions")}
       options={options()}
       current={props.current ?? (route.data.type === "session" ? route.data.sessionID : undefined)}
       onMove={() => setToDelete(undefined)}
@@ -83,7 +86,7 @@ export function DialogSideThreads(props: {
       actions={[
         {
           command: "session.delete",
-          title: "delete",
+          title: t("delete"),
           onTrigger: (option: { value: string }) => {
             if (option.value === NEW) return
             if (toDelete() !== option.value) return setToDelete(option.value)

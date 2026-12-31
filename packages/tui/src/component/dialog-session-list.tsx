@@ -1,3 +1,5 @@
+import { vietnamese } from "@opencode/util/terminal-language"
+import { t } from "../i18n"
 import { createMemo, createResource, createSignal, onMount, Show, type JSX } from "solid-js"
 import path from "path"
 import type { SessionInfo } from "@opencode/client"
@@ -60,7 +62,7 @@ export function DialogSessionList() {
       try {
         if (!data.location.info(location)) await data.location.sync(location)
         const current = data.location.info(location)
-        if (!current) throw new Error("Location unavailable")
+        if (!current) throw new Error(t("Location unavailable"))
         const exactID = parseSessionID(query)
         const [listed, exact] = await Promise.all([
           client.api.session.list({
@@ -114,7 +116,9 @@ export function DialogSessionList() {
             (session.projectID === current?.project.id && session.location.directory === current.directory)),
       )
     if (!query) return sessions
-    return sessions.filter((session) => !session.parentID && !data.session.sideParent(session.id) && matches(session, query))
+    return sessions.filter(
+      (session) => !session.parentID && !data.session.sideParent(session.id) && matches(session, query),
+    )
   })
   const sessions = createMemo(() => {
     const query = filter().trim()
@@ -128,14 +132,16 @@ export function DialogSessionList() {
   const searchState = createMemo(() => {
     const query = filter().trim()
     if (query !== search().trim() || searchResults.loading)
-      return { message: query ? "Searching sessions…" : "Loading sessions…", error: false }
+      return { message: query ? t("Searching sessions…") : t("Loading sessions…"), error: false }
     const result = searchResults()
     if (result?.query === query && result.error)
       return {
-        message: query ? "Could not search sessions. Change the search to try again." : "Could not load sessions.",
+        message: query
+          ? t("Could not search sessions. Change the search to try again.")
+          : t("Could not load sessions."),
         error: true,
       }
-    return { message: query ? "No sessions found" : "No sessions available", error: false }
+    return { message: query ? t("No sessions found") : t("No sessions available"), error: false }
   })
 
   const quickSwitchHint = createMemo(() => {
@@ -147,7 +153,7 @@ export function DialogSessionList() {
   })
   const quickSwitchFooterHints = createMemo(() => {
     const hint = quickSwitchHint()
-    return hint && local.session.slots().length > 0 ? [{ title: "switch", label: hint }] : []
+    return hint && local.session.slots().length > 0 ? [{ title: t("switch"), label: hint }] : []
   })
   const currentProjectName = createMemo(() => {
     const current = data.location.info(pickerLocation())
@@ -198,7 +204,7 @@ export function DialogSessionList() {
       const attention = sessionTabs.status(session.id).attention
       return {
         title: deleting
-          ? `Press ${shortcuts.get("session.delete")} again to confirm`
+          ? `${t("Press")} ${shortcuts.get("session.delete")} ${t("again to confirm")}`
           : withTimestampedFallback(session),
         value: session.id,
         category,
@@ -220,30 +226,38 @@ export function DialogSessionList() {
       .filter((session) => !pinnedSet.has(session.id))
       .map((session) => {
         const date = new Date(session.time.updated).toDateString()
-        return option(session, date === today ? "Today" : date)
+        return option(
+          session,
+          date === today ? t("Today") : vietnamese ? new Date(session.time.updated).toLocaleDateString("vi-VN") : date,
+        )
       })
 
-    return [...pinned.map((session) => option(session, "Pinned")), ...remaining]
+    return [...pinned.map((session) => option(session, t("Pinned"))), ...remaining]
   })
 
   onMount(() => dialog.setSize("large"))
 
   return (
     <DialogSelect
-      title="Sessions"
+      title={t("Sessions")}
       titleView={
         <box flexDirection="row">
           <text fg={theme.text.base} attributes={TextAttributes.BOLD}>
-            Sessions
+            {t("Sessions")}
           </text>
           <Show when={!allProjects() && currentProjectName()}>
-            <text fg={theme.text.muted}> for {currentProjectName()}</text>
+            <text fg={theme.text.muted}>
+              {" "}
+              {t("for")} {currentProjectName()}
+            </text>
           </Show>
         </box>
       }
       searchInTitle
       titlePlaceholder={
-        !allProjects() && currentProjectName() ? `Search sessions in ${currentProjectName()}` : "Search sessions"
+        !allProjects() && currentProjectName()
+          ? `${t("Search sessions in")} ${currentProjectName()}`
+          : t("Search sessions")
       }
       options={options()}
       skipFilter={true}
@@ -257,8 +271,8 @@ export function DialogSessionList() {
       bindings={[
         {
           bind: "ctrl+a",
-          title: allProjects() ? "Show current directory sessions" : "Show all project sessions",
-          group: "Dialog",
+          title: allProjects() ? t("Show current directory sessions") : t("Show all project sessions"),
+          group: t("Dialog"),
           run: () => {
             void updatePrefs((draft) => {
               draft.allProjects = !draft.allProjects
@@ -290,13 +304,13 @@ export function DialogSessionList() {
       actions={[
         {
           command: "session.pin.toggle",
-          title: "pin/unpin",
+          title: t("pin/unpin"),
           hidden: sessionTabs.enabled(),
           onTrigger: (option) => local.session.togglePin(option.value),
         },
         {
           command: "session.delete",
-          title: "delete",
+          title: t("delete"),
           onTrigger: (option: { value: string }) => {
             if (toDelete() !== option.value) {
               setToDelete(option.value)
@@ -314,7 +328,7 @@ export function DialogSessionList() {
               .catch((error) => {
                 setToDelete(undefined)
                 toast.show({
-                  message: `Failed to delete session: ${errorMessage(error)}`,
+                  message: `${t("Failed to delete session")}: ${errorMessage(error)}`,
                   variant: "error",
                   duration: 5000,
                 })
@@ -323,7 +337,7 @@ export function DialogSessionList() {
         },
         {
           command: "session.rename",
-          title: "rename",
+          title: t("rename"),
           onTrigger: (option: { value: string }) => {
             // The row title may be the delete confirmation prompt, so prefill from the session itself.
             const session = sessionMap().get(option.value)
@@ -333,7 +347,7 @@ export function DialogSessionList() {
       ]}
       footerHints={[
         ...(newDesigns() ? [] : quickSwitchFooterHints()),
-        { title: allProjects() ? "current directory" : "all projects", label: "ctrl+a", side: "right" },
+        { title: allProjects() ? t("current directory") : t("all projects"), label: "ctrl+a", side: "right" },
       ]}
     />
   )

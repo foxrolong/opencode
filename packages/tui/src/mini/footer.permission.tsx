@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 // Permission UI body for the direct-mode footer.
 //
 // Renders inside the footer when the reducer pushes a FooterView of type
@@ -112,7 +113,7 @@ export function RejectField(props: {
       minHeight={1}
       maxHeight={3}
       wrapMode="word"
-      placeholder="Tell OpenCode what to do differently"
+      placeholder={t("Tell OpenCode what to do differently")}
       placeholderColor={props.theme.muted}
       textColor={props.theme.formfieldText}
       focusedTextColor={props.theme.formfieldFocusedText}
@@ -177,14 +178,14 @@ export function RunPermissionBody(props: {
   const inlineControls = () => controlsWidth() + stringWidth(hint()) + 1 <= width() - (compact() ? 0 : 5)
   const title = createMemo(() => {
     if (stage() === "always") {
-      return "Always allow"
+      return t("Always allow")
     }
 
     if (stage() === "reject") {
-      return width() < 24 ? "Reject" : "Reject permission"
+      return width() < 24 ? t("Reject") : t("Reject permission")
     }
 
-    return width() < 24 ? "Permission" : "Permission required"
+    return width() < 24 ? t("Permission") : t("Permission required")
   })
 
   createEffect(() => {
@@ -324,7 +325,7 @@ export function RunPermissionBody(props: {
           {title()}
         </text>
         <Show when={!compact() && stage() === "reject"}>
-          <text fg={props.theme.muted}>Tell OpenCode what to do differently</text>
+          <text fg={props.theme.muted}>{t("Tell OpenCode what to do differently")}</text>
         </Show>
       </box>
 
@@ -487,7 +488,7 @@ export function RunPermissionBody(props: {
                   </Show>
                   <Show when={!info().diff && !info().patch && info().lines.length === 0}>
                     <text width="100%" fg={props.theme.muted} flexShrink={0}>
-                      No diff provided
+                      {t("No diff provided")}
                     </text>
                   </Show>
                 </box>
@@ -552,7 +553,7 @@ export function RunPermissionBody(props: {
                   </>
                 }
               >
-                pgup/pgdn<span style={{ fg: props.theme.muted }}> scroll</span>
+                pgup/pgdn<span style={{ fg: props.theme.muted }}> {t("scroll")}</span>
               </Show>
             </text>
           </Show>

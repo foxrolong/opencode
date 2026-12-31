@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import {
   batch,
   createEffect,
@@ -261,7 +262,9 @@ export function Session(props: {
     )
   })
   const promptedPermissions = createMemo(() =>
-    local.permission.mode === "autoaccept" ? permissions().filter((request) => request.metadata?.required === true) : permissions(),
+    local.permission.mode === "autoaccept"
+      ? permissions().filter((request) => request.metadata?.required === true)
+      : permissions(),
   )
   // The shown request stays until it is answered, so a newer one can't take its place under the cursor.
   const promptedPermission = createMemo((previous?: PermissionRequest) => {
@@ -373,7 +376,7 @@ export function Session(props: {
   Keymap.createLayer(() => ({
     priority: 10,
     enabled: () => props.sidebarVisible && dimensions().width - props.verticalTabsWidth <= 120 && !disabled(),
-    commands: [{ bind: "escape,ctrl+c", title: "Close sidebar", group: "Session", run: props.onToggleSidebar }],
+    commands: [{ bind: "escape,ctrl+c", title: t("Close sidebar"), group: t("Session"), run: props.onToggleSidebar }],
   }))
   const paneWidth = createMemo(() => props.width ?? dimensions().width - props.verticalTabsWidth)
   const paddingX = createMemo(() => (paneWidth() < 44 ? 1 : 2))
@@ -448,7 +451,13 @@ export function Session(props: {
 
   createEffect(
     on(
-      () => [dimensions().width, dimensions().height, props.verticalTabsWidth, embedded() ? props.width : undefined] as const,
+      () =>
+        [
+          dimensions().width,
+          dimensions().height,
+          props.verticalTabsWidth,
+          embedded() ? props.width : undefined,
+        ] as const,
       (_, previous) => {
         if (!previous) return
         clearMessageNavigation()
@@ -965,9 +974,9 @@ export function Session(props: {
   const openQueuedPrompts = () =>
     dialog.replace(() => (
       <DialogSelect
-        title="Queued prompts"
+        title={t("Queued prompts")}
         searchInTitle
-        titlePlaceholder="Search queued prompts"
+        titlePlaceholder={t("Search queued prompts")}
         options={queuedPrompts().map((prompt, index) => ({
           title: prompt.text,
           value: prompt.id,
@@ -981,7 +990,7 @@ export function Session(props: {
         actions={[
           {
             command: "queued_prompt.delete",
-            title: "delete",
+            title: t("delete"),
             onTrigger: (option) => {
               const last = queuedPrompts().length === 1
               void mutatePending("cancel", option.value).then((cancelled) => {
@@ -991,13 +1000,13 @@ export function Session(props: {
           },
           {
             command: "queued_prompt.undo",
-            title: "undo",
+            title: t("undo"),
             onTrigger: (option) => {
               const target = prompt()
               const queued = queuedPrompts().find((item) => item.id === option.value)
               if (!target || !queued) return
               if (target.mode === "shell" && target.current.text) {
-                toast.show({ message: "Leave shell mode before undoing a queued prompt", variant: "error" })
+                toast.show({ message: t("Leave shell mode before undoing a queued prompt"), variant: "error" })
                 return
               }
               void undoPending(queued.id, queued.payload, "undo")
@@ -1008,7 +1017,7 @@ export function Session(props: {
                 })
                 .catch((error) =>
                   toast.show({
-                    title: "Failed to undo pending prompt",
+                    title: t("Failed to undo pending prompt"),
                     message: errorMessage(error),
                     variant: "error",
                   }),
@@ -1016,7 +1025,7 @@ export function Session(props: {
             },
           },
         ]}
-        footerHints={[{ title: "steer", label: "enter", group: "primary" }]}
+        footerHints={[{ title: t("steer"), label: "enter", group: "primary" }]}
       />
     ))
   const alignMessage = (messageID: string, top: number) => {
@@ -1094,7 +1103,12 @@ export function Session(props: {
       },
     )
   })
-  const findIndex = createMemo(() => Math.max(0, findList().findIndex((match) => sameFindMatch(match, findSelected()))))
+  const findIndex = createMemo(() =>
+    Math.max(
+      0,
+      findList().findIndex((match) => sameFindMatch(match, findSelected())),
+    ),
+  )
   const findCurrent = () => findList()[findIndex()]
   // The match a reveal is waiting for, and where a part last rendered the current match.
   let findSeek: FindMatch | undefined
@@ -1263,43 +1277,43 @@ export function Session(props: {
   const globalCommands = [
     {
       id: "session.page.up",
-      title: "Page up",
-      group: "Session",
+      title: t("Page up"),
+      group: t("Session"),
       palette: undefined,
       run: () => moveTranscript(-scroll.height),
     },
     {
       id: "session.page.down",
-      title: "Page down",
-      group: "Session",
+      title: t("Page down"),
+      group: t("Session"),
       palette: undefined,
       run: () => moveTranscript(scroll.height),
     },
     {
       id: "session.line.up",
-      title: "Line up",
-      group: "Session",
+      title: t("Line up"),
+      group: t("Session"),
       palette: undefined,
       run: () => moveTranscript(-1),
     },
     {
       id: "session.line.down",
-      title: "Line down",
-      group: "Session",
+      title: t("Line down"),
+      group: t("Session"),
       palette: undefined,
       run: () => moveTranscript(1),
     },
     {
       id: "session.half.page.up",
-      title: "Half page up",
-      group: "Session",
+      title: t("Half page up"),
+      group: t("Session"),
       palette: undefined,
       run: () => moveTranscript(-scroll.height / 2),
     },
     {
       id: "session.half.page.down",
-      title: "Half page down",
-      group: "Session",
+      title: t("Half page down"),
+      group: t("Session"),
       palette: undefined,
       run: () => moveTranscript(scroll.height / 2),
     },
@@ -1308,8 +1322,8 @@ export function Session(props: {
   const baseAndUnfocusedCommands = [
     {
       id: "session.first",
-      title: "First message",
-      group: "Session",
+      title: t("First message"),
+      group: t("Session"),
       palette: undefined,
       run: () => {
         if (firstJump()) return
@@ -1376,8 +1390,8 @@ export function Session(props: {
     },
     {
       id: "session.last",
-      title: "Last message",
-      group: "Session",
+      title: t("Last message"),
+      group: t("Session"),
       palette: undefined,
       run: () => {
         toBottom()
@@ -1388,9 +1402,9 @@ export function Session(props: {
 
   const baseCommands = createMemo(() => [
     {
-      title: "Rename session",
+      title: t("Rename session"),
       id: "session.rename",
-      group: "Session",
+      group: t("Session"),
       slash: { name: "rename", arguments: true as const },
       run: (input?: string) => {
         if (input === undefined) return DialogSessionRename.show(dialog, currentSessionID(), session()?.title)
@@ -1403,9 +1417,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Jump to message",
+      title: t("Jump to message"),
       id: "session.timeline",
-      group: "Session",
+      group: t("Session"),
       slash: { name: "timeline" },
       run: () => {
         const id = currentSessionID()
@@ -1429,9 +1443,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Find in session",
+      title: t("Find in session"),
       id: "session.find",
-      group: "Session",
+      group: t("Session"),
       enabled: findEnabled() && !!prompt(),
       slash: { name: "find" },
       run: () => {
@@ -1443,9 +1457,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Fork session",
+      title: t("Fork session"),
       id: "session.fork",
-      group: "Session",
+      group: t("Session"),
       slash: { name: "fork" },
       run: () => {
         dialog.replace(() => (
@@ -1460,9 +1474,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Compact session",
+      title: t("Compact session"),
       id: "session.compact",
-      group: "Session",
+      group: t("Session"),
       slash: {
         name: "compact",
       },
@@ -1484,16 +1498,16 @@ export function Session(props: {
       },
     },
     {
-      title: "Undo previous message",
+      title: t("Undo previous message"),
       id: "session.undo",
-      group: "Session",
+      group: t("Session"),
       slash: { name: "undo" },
       run: () => {
         const message = messagesBeforeRevert().findLast(
           (message): message is SessionMessageUser => message.type === "user" && !!message.text.trim(),
         )
         if (!message) {
-          toast.show({ message: "Nothing to undo", variant: "error", duration: 3000 })
+          toast.show({ message: t("Nothing to undo"), variant: "error", duration: 3000 })
           dialog.clear()
           return
         }
@@ -1511,9 +1525,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Redo",
+      title: t("Redo"),
       id: "session.redo",
-      group: "Session",
+      group: t("Session"),
       enabled: !!session()?.revert?.messageID,
       slash: { name: "redo" },
       run: () => {
@@ -1531,11 +1545,11 @@ export function Session(props: {
     {
       title: (() => {
         const next = nextThinkingMode(thinkingMode())
-        if (next === "hide") return "Collapse thinking"
-        return "Expand thinking"
+        if (next === "hide") return t("Collapse thinking")
+        return t("Expand thinking")
       })(),
       id: "session.toggle.thinking",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => {
         void configState
@@ -1547,9 +1561,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Toggle session scrollbar",
+      title: t("Toggle session scrollbar"),
       id: "session.toggle.scrollbar",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => {
         void configState
@@ -1561,9 +1575,9 @@ export function Session(props: {
       },
     },
     {
-      title: groupExploration() ? "Show tool calls individually" : "Group related tool calls",
+      title: groupExploration() ? t("Show tool calls individually") : t("Group related tool calls"),
       id: "session.toggle.exploration_grouping",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => {
         void configState
@@ -1575,9 +1589,9 @@ export function Session(props: {
       },
     },
     {
-      title: `Verbosity: ${Locale.titlecase(verbosity())}`,
+      title: `${t("Verbosity:")} ${verbosity() === "low" ? t("Low") : verbosity() === "medium" ? t("Medium") : t("High")}`,
       id: "session.verbosity.cycle",
-      group: "Session",
+      group: t("Session"),
       run: () => {
         const levels = ["low", "medium", "high"] as const
         const next = levels[(levels.indexOf(verbosity()) + 1) % levels.length]
@@ -1590,9 +1604,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Toggle compaction summary",
+      title: t("Toggle compaction summary"),
       id: "session.compaction.toggle",
-      group: "Session",
+      group: t("Session"),
       enabled: () => shownCompaction() !== undefined,
       run: () => {
         const shown = shownCompaction()
@@ -1601,9 +1615,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Jump to last user message",
+      title: t("Jump to last user message"),
       id: "session.messages_last_user",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => {
         const messages = data.session.message.list(currentSessionID())
@@ -1621,46 +1635,48 @@ export function Session(props: {
       },
     },
     {
-      title: "Next message",
+      title: t("Next message"),
       id: "session.message.next",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => scrollToMessage("next", dialog),
     },
     {
-      title: "Previous message",
+      title: t("Previous message"),
       id: "session.message.previous",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => scrollToMessage("prev", dialog),
     },
     {
-      title: "Next user message",
+      title: t("Next user message"),
       id: "session.message.user.next",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => scrollToMessage("next", dialog, true),
     },
     {
-      title: "Previous user message",
+      title: t("Previous user message"),
       id: "session.message.user.previous",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => scrollToMessage("prev", dialog, true),
     },
     {
-      title: "Copy last assistant message",
+      title: t("Copy last assistant message"),
       id: "messages.copy",
-      group: "Session",
+      group: t("Session"),
       slash: {
         name: "copy",
       },
       run: () => {
         const lastAssistantMessage = messagesBeforeRevert().findLast(
-          (msg) => msg.type === "assistant" || (msg.type === "compaction" && msg.status === "completed" && msg.summary.trim() !== ""),
+          (msg) =>
+            msg.type === "assistant" ||
+            (msg.type === "compaction" && msg.status === "completed" && msg.summary.trim() !== ""),
         )
         if (!lastAssistantMessage) {
-          toast.show({ message: "No assistant messages found", variant: "error" })
+          toast.show({ message: t("No assistant messages found"), variant: "error" })
           dialog.clear()
           return
         }
@@ -1677,7 +1693,7 @@ export function Session(props: {
               : ""
         if (!text) {
           toast.show({
-            message: "No text content found in last assistant message",
+            message: t("No text content found in last assistant message"),
             variant: "error",
           })
           dialog.clear()
@@ -1686,27 +1702,27 @@ export function Session(props: {
 
         clipboard
           .write(text)
-          .then(() => toast.show({ message: "Message copied to clipboard!", variant: "success" }))
-          .catch(() => toast.show({ message: "Failed to copy to clipboard", variant: "error" }))
+          .then(() => toast.show({ message: t("Message copied to clipboard!"), variant: "success" }))
+          .catch(() => toast.show({ message: t("Failed to copy to clipboard"), variant: "error" }))
         dialog.clear()
       },
     },
     {
-      title: "Copy session ID",
+      title: t("Copy session ID"),
       id: "session.copy.id",
-      group: "Session",
+      group: t("Session"),
       run: () => {
         clipboard
           .write(currentSessionID())
-          .then(() => toast.show({ message: "Session ID copied to clipboard!", variant: "success" }))
-          .catch(() => toast.show({ message: "Failed to copy session ID", variant: "error" }))
+          .then(() => toast.show({ message: t("Session ID copied to clipboard!"), variant: "success" }))
+          .catch(() => toast.show({ message: t("Failed to copy session ID"), variant: "error" }))
         dialog.clear()
       },
     },
     {
-      title: "Copy session transcript",
+      title: t("Copy session transcript"),
       id: "session.copy",
-      group: "Session",
+      group: t("Session"),
       run: async () => {
         try {
           const sessionData = session()
@@ -1714,17 +1730,17 @@ export function Session(props: {
           const transcript = await client.api.experimental.session.export({ sessionID: sessionData.id })
           const content = formatSessionTranscript(transcript.info, transcript.messages, true)
           await clipboard.write(content)
-          toast.show({ message: "Session transcript copied to clipboard!", variant: "success" })
+          toast.show({ message: t("Session transcript copied to clipboard!"), variant: "success" })
         } catch {
-          toast.show({ message: "Failed to copy session transcript", variant: "error" })
+          toast.show({ message: t("Failed to copy session transcript"), variant: "error" })
         }
         dialog.clear()
       },
     },
     {
-      title: "Export session transcript",
+      title: t("Export session transcript"),
       id: "session.export",
-      group: "Session",
+      group: t("Session"),
       slash: {
         name: "export",
       },
@@ -1749,7 +1765,7 @@ export function Session(props: {
           if (options.action === "copy") {
             await clipboard.write(content)
             dialog.clear()
-            toast.show({ message: "Copied to clipboard", variant: "success" })
+            toast.show({ message: t("Copied to clipboard"), variant: "success" })
             return
           }
 
@@ -1760,15 +1776,15 @@ export function Session(props: {
           await writeExport(filepath, content)
           await DialogExportResult.show(dialog, filepath)
         } catch {
-          toast.show({ message: "Failed to export session", variant: "error" })
+          toast.show({ message: t("Failed to export session"), variant: "error" })
         }
         dialog.clear()
       },
     },
     {
-      title: "Background blocking tools",
+      title: t("Background blocking tools"),
       id: "session.background",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       run: () => {
         void client.api.session.background({ sessionID: currentSessionID() })
@@ -1776,9 +1792,9 @@ export function Session(props: {
       },
     },
     {
-      title: "Toggle subagent picker",
+      title: t("Toggle subagent picker"),
       id: "session.child.first",
-      group: "Session",
+      group: t("Session"),
       run: (tab?: string) => {
         if (tab === "shell" || tab === "subagents" || tab === "jobs") setComposer({ open: true, tab })
         else if (composer.open || session()?.parentID) setComposer("open", false)
@@ -1787,9 +1803,9 @@ export function Session(props: {
       },
     },
     {
-      title: "View media",
+      title: t("View media"),
       id: "session.media.view",
-      group: "Session",
+      group: t("Session"),
       enabled: gallery().length > 0,
       run: () => {
         dialog.clear()
@@ -1798,16 +1814,16 @@ export function Session(props: {
       },
     },
     {
-      title: "View queued prompts",
+      title: t("View queued prompts"),
       id: "session.queued_prompts",
-      group: "Prompt",
+      group: t("Prompt"),
       enabled: queuedPrompts().length > 0,
       run: openQueuedPrompts,
     },
     {
-      title: "Go to parent session",
+      title: t("Go to parent session"),
       id: "session.parent",
-      group: "Session",
+      group: t("Session"),
       palette: undefined,
       enabled: !!session()?.parentID,
       run: () => {
@@ -1855,7 +1871,7 @@ export function Session(props: {
   // Esc interrupts a running thread, so it only goes back once the thread is idle and Find is closed.
   Keymap.createLayer(() => ({
     enabled: () => !!mainSessionID() && !sideRunning() && !disabled() && !findOpen(),
-    commands: [{ id: "session.side.back", title: "Back to main session", group: "Session", run: backToMain }],
+    commands: [{ id: "session.side.back", title: t("Back to main session"), group: t("Session"), run: backToMain }],
   }))
 
   Keymap.createLayer(() => ({
@@ -1941,8 +1957,9 @@ export function Session(props: {
               {(main) => {
                 const hintColor = () => (props.promptMuted ? theme.text.action.primary.disabled : theme.text.muted)
                 const hintAttrs = () => (props.promptMuted ? TextAttributes.DIM : 0)
-                const mainTitle = () => data.session.get(main())?.title ?? "main session"
-                const subtitle = () => (docked() ? ` · ${session()?.title ?? "Side thread"}` : ` from ${mainTitle()}`)
+                const mainTitle = () => data.session.get(main())?.title ?? t("main session")
+                const subtitle = () =>
+                  docked() ? ` · ${session()?.title ?? t("Side thread")}` : ` from ${mainTitle()}`
                 const onCloseClick = (event: MouseEvent) => {
                   if (event.button !== 0) return
                   event.stopPropagation()
@@ -2045,7 +2062,7 @@ export function Session(props: {
                               onMouseUp={docked() ? undefined : onCloseClick}
                             >
                               {shortcut()}
-                              <span style={props.promptMuted ? {} : { fg: theme.text.muted }}> main</span>
+                              <span style={props.promptMuted ? {} : { fg: theme.text.muted }}> {t("main")}</span>
                             </text>
                           )}
                         </Show>
@@ -2140,7 +2157,7 @@ export function Session(props: {
             </box>
             <box height={1} flexShrink={0} flexDirection="row" justifyContent="flex-end">
               <Show when={firstJump()}>
-                <text fg={theme.text.feedback.info.base}>Loading session history…</text>
+                <text fg={theme.text.feedback.info.base}>{t("Loading session history…")}</text>
               </Show>
               <Show when={!firstJump() && awayFromBottom()}>
                 <box
@@ -2150,10 +2167,8 @@ export function Session(props: {
                   onMouseOut={() => setLatestHovered(false)}
                   onMouseUp={toBottom}
                 >
-                  <text
-                    fg={latestHovered() ? theme.text.action.secondary.hovered : theme.text.action.secondary.base}
-                  >
-                    Jump to latest ↓
+                  <text fg={latestHovered() ? theme.text.action.secondary.hovered : theme.text.action.secondary.base}>
+                    {t("Jump to latest ↓")}
                   </text>
                 </box>
               </Show>
@@ -2191,7 +2206,7 @@ export function Session(props: {
                           width={paneWidth()}
                           origin={
                             mainSessionID() && request.sessionID !== currentSessionID()
-                              ? (data.session.get(request.sessionID)?.title ?? "main session")
+                              ? (data.session.get(request.sessionID)?.title ?? t("main session"))
                               : undefined
                           }
                         />
@@ -2207,12 +2222,7 @@ export function Session(props: {
                     }}
                   </Show>
                 </Match>
-                <Match
-                  when={
-                    session() &&
-                    currentLocation.error?.location.directory === session()!.location.directory
-                  }
-                >
+                <Match when={session() && currentLocation.error?.location.directory === session()!.location.directory}>
                   <SessionLocationMissing
                     directory={session()!.location.directory}
                     projectID={session()!.projectID}
@@ -2252,8 +2262,8 @@ export function Session(props: {
                     placeholder={
                       mainSessionID()
                         ? paneWidth() >= 54
-                          ? 'Ask a follow-up… "Tell the main agent to…"'
-                          : "Ask a follow-up…"
+                          ? t('Ask a follow-up… "Tell the main agent to…"')
+                          : t("Ask a follow-up…")
                         : undefined
                     }
                   />
@@ -2380,11 +2390,11 @@ function TurnTokenUsage(props: {
     })
   })
   const columns = createMemo(() => ({
-    step: Math.max("Step".length, ...steps().map((item) => item.finish.length)),
+    step: Math.max(t("Step").length, ...steps().map((item) => item.finish.length)),
     newTokens: Math.max("New".length, ...steps().map((item) => item.newTokens.toLocaleString().length)),
-    cached: Math.max("Cached".length, ...steps().map((item) => item.cached.toLocaleString().length)),
+    cached: Math.max(t("Cached").length, ...steps().map((item) => item.cached.toLocaleString().length)),
     cacheHit: Math.max("Hit".length, ...steps().map((item) => item.cacheHit.length)),
-    total: Math.max("Total".length, ...steps().map((item) => item.total.toLocaleString().length)),
+    total: Math.max(t("Total").length, ...steps().map((item) => item.total.toLocaleString().length)),
   }))
   const summary = createMemo(() => {
     const items = steps()
@@ -2414,10 +2424,12 @@ function TurnTokenUsage(props: {
             <span>{expanded() ? "- " : "+ "}</span>
             <span style={{ attributes: TextAttributes.BOLD }}>Tokens</span>
             <span>
-              : {summary().count} {summary().count === 1 ? "step" : "steps"} · latest:{" "}
-              {summary().latestNewTokens.toLocaleString()} new · {summary().latestCached.toLocaleString()} cached
-              {summary().latestCacheHit && summary().latestCacheHit !== "—" ? ` (${summary().latestCacheHit})` : ""} ·{" "}
-              {summary().latestTotal.toLocaleString()} total
+              : {summary().count} {summary().count === 1 ? "step" : "steps"} {t("· latest:")}{" "}
+              {summary().latestNewTokens.toLocaleString()} {t("new ·")} {summary().latestCached.toLocaleString()}{" "}
+              {t("cached")}
+              {summary().latestCacheHit && summary().latestCacheHit !== "—"
+                ? ` (${summary().latestCacheHit})`
+                : ""} · {summary().latestTotal.toLocaleString()} {t("total")}
             </span>
             <Show when={summary().reuseDrops > 0}>
               <span style={{ fg: theme.text.feedback.warning.base }}>
@@ -2430,14 +2442,14 @@ function TurnTokenUsage(props: {
         <Show when={expanded()}>
           <box paddingLeft={INLINE_TOOL_ICON_WIDTH}>
             <text fg={theme.text.muted} attributes={TextAttributes.ITALIC}>
-              {"Step".padEnd(columns().step + 2)}
+              {t("Step").padEnd(columns().step + 2)}
               {"New".padStart(columns().newTokens)}
               {"  "}
-              {"Cached".padStart(columns().cached)}
+              {t("Cached").padStart(columns().cached)}
               {"  "}
               {"Hit".padStart(columns().cacheHit)}
               {"  "}
-              {"Total".padStart(columns().total)}
+              {t("Total").padStart(columns().total)}
             </text>
           </box>
           <For each={steps()}>
@@ -2544,7 +2556,8 @@ function BackgroundToolHint(props: { messages: SessionMessageInfo[] }) {
               keymap.dispatch("session.background")
             }}
           >
-            Press <span style={{ fg: theme.text.base }}>{value()}</span> to move running work to the background
+            {t("Press")} <span style={{ fg: theme.text.base }}>{value()}</span>{" "}
+            {t("to move running work to the background")}
           </text>
         </box>
       )}
@@ -2592,7 +2605,9 @@ function ExecutionError(props: { error: NonNullable<Extract<SessionMessageInfo, 
   const theme = useTheme()
   return (
     <box paddingLeft={3}>
-      <text fg={theme.text.feedback.error.base}>Error: {errorMessage(props.error)}</text>
+      <text fg={theme.text.feedback.error.base}>
+        {t("Error:")} {errorMessage(props.error)}
+      </text>
     </box>
   )
 }
@@ -2666,7 +2681,9 @@ function AssistantFooter(props: { message: SessionMessageAssistant }) {
         <Switch
           fallback={
             <box paddingLeft={3}>
-              <text fg={theme.text.feedback.error.base}>Error: {errorMessage(props.message.error)}</text>
+              <text fg={theme.text.feedback.error.base}>
+                {t("Error:")} {errorMessage(props.message.error)}
+              </text>
             </box>
           }
         >
@@ -2692,7 +2709,7 @@ function AssistantFooter(props: { message: SessionMessageAssistant }) {
             {(value) => <span style={{ fg: theme.text.muted }}> · {value().toFixed(1)} tok/s</span>}
           </Show>
           <Show when={interrupted()}>
-            <span style={{ fg: theme.text.muted }}> · interrupted</span>
+            <span style={{ fg: theme.text.muted }}> {t("· interrupted")}</span>
           </Show>
         </text>
       </box>
@@ -2707,7 +2724,7 @@ function SessionSwitchMessageV2(props: { message: SessionMessageInfo }) {
     return (
       <box paddingLeft={3}>
         <text>
-          <span style={{ fg: theme.text.muted }}>↳ Moved to </span>
+          <span style={{ fg: theme.text.muted }}>{t("↳ Moved to")} </span>
           <span style={{ fg: theme.text.feedback.info.base }}>{props.message.location.directory}</span>
         </text>
       </box>
@@ -2747,7 +2764,7 @@ function SessionNoticeMessageV2(props: { message: SessionMessageInfo }) {
     return Locale.titlecase(stringValue(metadata()?.agent) ?? "Subagent")
   }
   const text = () => {
-    if (props.message.type === "system") return props.message.description ?? "Instructions updated"
+    if (props.message.type === "system") return props.message.description ?? t("Instructions updated")
     if (props.message.type === "synthetic") return props.message.description ?? ""
     return ""
   }
@@ -2772,7 +2789,12 @@ function SessionNoticeMessageV2(props: { message: SessionMessageInfo }) {
     <Show
       when={completion()}
       fallback={
-        <InlineToolRow icon={source() === "goal" ? "◎" : "◈"} color={theme.text.muted} pending="Notice" complete={true}>
+        <InlineToolRow
+          icon={source() === "goal" ? "◎" : "◈"}
+          color={theme.text.muted}
+          pending={t("Notice")}
+          complete={true}
+        >
           {text()}
         </InlineToolRow>
       }
@@ -2799,8 +2821,8 @@ function SessionNoticeMessageV2(props: { message: SessionMessageInfo }) {
 function SessionSkillMessage(props: { message: Extract<SessionMessageInfo, { type: "skill" }> }) {
   const theme = useTheme()
   return (
-    <InlineToolRow icon="→" color={theme.text.muted} pending="Skill" complete={true}>
-      Skill {props.message.name}
+    <InlineToolRow icon="→" color={theme.text.muted} pending={t("Skill")} complete={true}>
+      {t("Skill")} {props.message.name}
     </InlineToolRow>
   )
 }
@@ -2867,7 +2889,7 @@ function CompactionMessage(props: { message: Extract<SessionMessageInfo, { type:
               : "Compaction"}
           </text>
           <Show when={cancelled()}>
-            <text fg={color()}>· cancelled</text>
+            <text fg={color()}>{t("· cancelled")}</text>
           </Show>
           <Show when={usage()}>
             <text fg={labelColor()}>· {usage()}</text>
@@ -2933,7 +2955,7 @@ function CompactionQueued() {
       <box border={["top"]} borderColor={theme.border.base} flexGrow={1} />
       <box flexDirection="row" gap={1} paddingLeft={1} paddingRight={1}>
         <text fg={theme.text.muted}>◇</text>
-        <text fg={theme.text.muted}>Compaction queued</text>
+        <text fg={theme.text.muted}>{t("Compaction queued")}</text>
       </box>
       <box border={["top"]} borderColor={theme.border.base} flexGrow={1} />
     </box>
@@ -2985,7 +3007,8 @@ function RevertMessage(props: {
         backgroundColor={hover() ? theme.decrease(theme.background.raised.base) : theme.background.raised.base}
       >
         <text fg={theme.text.muted}>
-          {props.count} message{props.count === 1 ? "" : "s"} reverted
+          {props.count} {t("message")}
+          {props.count === 1 ? "" : "s"} {t("reverted")}
         </text>
         <Show when={props.files.length > 0}>
           <box paddingTop={1} paddingBottom={1} flexDirection="column">
@@ -3016,7 +3039,7 @@ function RevertMessage(props: {
           </box>
         </Show>
         <text fg={theme.text.muted}>
-          <span style={{ fg: theme.text.base }}>{redoKey()}</span> or /redo to restore
+          <span style={{ fg: theme.text.base }}>{redoKey()}</span> {t("or /redo to restore")}
         </text>
       </box>
     </box>
@@ -3025,8 +3048,8 @@ function RevertMessage(props: {
 
 function ShellMessage(props: { message: Extract<SessionMessageInfo, { type: "shell" }> }) {
   const error = createMemo(() => {
-    if (props.message.status === "killed") return "Command cancelled"
-    if (props.message.status === "timeout") return "Command timed out"
+    if (props.message.status === "killed") return t("Command cancelled")
+    if (props.message.status === "timeout") return t("Command timed out")
     if (props.message.exit !== undefined && props.message.exit !== 0)
       return `Command exited with code ${props.message.exit}`
   })
@@ -3096,11 +3119,11 @@ function UserMessage(props: { message: SessionMessageUser }) {
             if (delivery() === "steer") {
               dialog.replace(() => (
                 <DialogSelect
-                  title="Pending steer"
+                  title={t("Pending steer")}
                   renderFilter={!newDesigns()}
                   options={[
-                    { title: "Move to queue", value: "queue" as const },
-                    { title: "Delete", value: "cancel" as const },
+                    { title: t("Move to queue"), value: "queue" as const },
+                    { title: t("Delete"), value: "cancel" as const },
                   ]}
                   onSelect={(option) => {
                     void updatePendingSteer(option.value)
@@ -3211,7 +3234,9 @@ function QueuedPromptDock(props: { prompts: { id: string; text: string }[]; onOp
         flexDirection="row"
       >
         <text fg={theme.text.muted} wrapMode="none" truncate flexGrow={1} flexShrink={1} minWidth={0}>
-          <span style={{ fg: theme.text.base }}>{props.prompts.length} queued</span>
+          <span style={{ fg: theme.text.base }}>
+            {props.prompts.length} {t("queued")}
+          </span>
           <Show when={next()}>{(text) => <> · {text()}</>}</Show>
         </text>
       </box>
@@ -3219,8 +3244,7 @@ function QueuedPromptDock(props: { prompts: { id: string; text: string }[]; onOp
   )
 }
 
-const FREE_LIMIT_GO_URL =
-  "https://opencode.ai/go?utm_source=opencode-tui&utm_medium=app&utm_campaign=free-limit-notice"
+const FREE_LIMIT_GO_URL = "https://opencode.ai/go?utm_source=opencode-tui&utm_medium=app&utm_campaign=free-limit-notice"
 
 // OpenCode Console jitters a free-tier refusal's retry-after on purpose, so it is not a reset time to show.
 function FreeLimitNotice() {
@@ -3228,16 +3252,16 @@ function FreeLimitNotice() {
   return (
     <box paddingLeft={3} flexDirection="column">
       <text fg={theme.text.muted} wrapMode="word">
-        You've used today's free messages.
+        {t("You've used today's free messages.")}
       </text>
       <box flexDirection="row" flexWrap="wrap" columnGap={1}>
-        <text fg={theme.text.muted}>Upgrade to OpenCode Go →</text>
+        <text fg={theme.text.muted}>{t("Upgrade to OpenCode Go →")}</text>
         <Link href={FREE_LIMIT_GO_URL} fg={theme.text.base} wrapMode="none">
           opencode.ai/go
         </Link>
       </box>
       <text fg={theme.text.muted} wrapMode="word">
-        Sign in → <span style={{ fg: theme.text.base }}>/connect</span> → OpenCode · Switch model →{" "}
+        {t("Sign in →")} <span style={{ fg: theme.text.base }}>/connect</span> {t("→ OpenCode · Switch model →")}{" "}
         <span style={{ fg: theme.text.base }}>/models</span>
       </text>
     </box>
@@ -3262,7 +3286,7 @@ function AssistantRetry(props: { retry: SessionMessageAssistant["retry"] }) {
       {(retry) => (
         <box paddingLeft={3}>
           <text fg={theme.text.feedback.warning.base}>
-            ⚠ {seconds() > 0 ? `Retrying in ${seconds()}s` : "Retry due"} · attempt {retry().attempt} ·{" "}
+            ⚠ {seconds() > 0 ? `Retrying in ${seconds()}s` : "Retry due"} {t("· attempt")} {retry().attempt} ·{" "}
             {retry().error.message}
           </text>
         </box>
@@ -3401,7 +3425,7 @@ function SessionImages(props: { images: readonly { uri: string }[]; paddingLeft?
                   dialog.replace(() => <DialogImagePreview images={images()} initial={index()} />)
                 }}
               >
-                <Show when={!media.failed()} fallback={<text>No preview</text>}>
+                <Show when={!media.failed()} fallback={<text>{t("No preview")}</text>}>
                   <image
                     source={media.source()}
                     fit="cover"
@@ -3418,7 +3442,7 @@ function SessionImages(props: { images: readonly { uri: string }[]; paddingLeft?
         <Show when={images().length > visible().length}>
           <box width={8} height={height()} flexShrink={1} alignItems="center" justifyContent="center">
             <text wrapMode="none" truncate>
-              +{images().length - visible().length} more
+              +{images().length - visible().length} {t("more")}
             </text>
           </box>
         </Show>
@@ -3483,7 +3507,7 @@ function GenericTool(props: ToolProps) {
             {(value) => (
               <box flexDirection="row">
                 <text flexShrink={0} fg={theme.text.muted}>
-                  output:{" "}
+                  {t("output:")}{" "}
                 </text>
                 <text flexGrow={1} fg={theme.text.base} wrapMode="word">
                   {value()}
@@ -3645,9 +3669,7 @@ function BlockTool(props: BlockToolProps) {
               <Show
                 when={props.spinner}
                 fallback={
-                  <text
-                    fg={permission() ? theme.text.feedback.warning.base : (props.headerColor ?? theme.text.muted)}
-                  >
+                  <text fg={permission() ? theme.text.feedback.warning.base : (props.headerColor ?? theme.text.muted)}>
                     {title()}
                   </text>
                 }
@@ -3838,20 +3860,16 @@ function ShellDisplay(props: {
           when={props.command}
           fallback={
             isRunning() || props.status === "streaming" ? (
-              <Spinner color={color()}>Writing command…</Spinner>
+              <Spinner color={color()}>{t("Writing command…")}</Spinner>
             ) : (
-              <text fg={theme.text.muted}>Writing command…</text>
+              <text fg={theme.text.muted}>{t("Writing command…")}</text>
             )
           }
         >
           <Show
             when={isRunning()}
             fallback={
-              <text
-                fg={theme.text.base}
-                wrapMode={expanded() ? "word" : "char"}
-                maxHeight={expanded() ? undefined : 2}
-              >
+              <text fg={theme.text.base} wrapMode={expanded() ? "word" : "char"} maxHeight={expanded() ? undefined : 2}>
                 {limitedInput()}
               </text>
             }
@@ -3874,7 +3892,7 @@ function ShellDisplay(props: {
           </Show>
         </Show>
         <Show when={props.background}>
-          <StatusBadge raised>Background</StatusBadge>
+          <StatusBadge raised>{t("Background")}</StatusBadge>
         </Show>
       </box>
     </BlockTool>
@@ -3893,7 +3911,7 @@ function Write(props: ToolProps) {
     <Switch>
       <Match when={props.part.state.status === "completed"}>
         <BlockTool
-          path={{ label: "# Wrote", value: pathFormatter.format(stringValue(props.input.path)) }}
+          path={{ label: t("# Wrote"), value: pathFormatter.format(stringValue(props.input.path)) }}
           part={props.part}
         >
           <line_number fg={theme.text.muted} minWidth={3} paddingRight={1}>
@@ -3909,8 +3927,8 @@ function Write(props: ToolProps) {
         </BlockTool>
       </Match>
       <Match when={true}>
-        <InlineTool icon="←" pending="Preparing write…" complete={stringValue(props.input.path)} part={props.part}>
-          Write {pathFormatter.format(stringValue(props.input.path))}
+        <InlineTool icon="←" pending={t("Preparing write…")} complete={stringValue(props.input.path)} part={props.part}>
+          {t("Write")} {pathFormatter.format(stringValue(props.input.path))}
         </InlineTool>
       </Match>
     </Switch>
@@ -3920,9 +3938,11 @@ function Write(props: ToolProps) {
 function Glob(props: ToolProps) {
   const pathFormatter = usePathFormatter()
   return (
-    <InlineTool icon="✱" pending="Finding files…" complete={stringValue(props.input.pattern)} part={props.part}>
+    <InlineTool icon="✱" pending={t("Finding files…")} complete={stringValue(props.input.pattern)} part={props.part}>
       Glob "{stringValue(props.input.pattern)}"{" "}
-      <Show when={stringValue(props.input.path)}>in {pathFormatter.format(stringValue(props.input.path))} </Show>
+      <Show when={stringValue(props.input.path)}>
+        {t("in")} {pathFormatter.format(stringValue(props.input.path))}{" "}
+      </Show>
       <Show when={finiteNumber(props.metadata.count)}>
         ({finiteNumber(props.metadata.count)} {finiteNumber(props.metadata.count) === 1 ? "match" : "matches"})
       </Show>
@@ -3944,22 +3964,24 @@ function Read(props: ToolProps) {
     <>
       <InlineTool
         icon="→"
-        pending="Reading file…"
+        pending={t("Reading file…")}
         complete={stringValue(props.input.path)}
         spinner={isRunning()}
         part={props.part}
       >
-        Read {pathFormatter.format(stringValue(props.input.path))}
+        {t("Read")} {pathFormatter.format(stringValue(props.input.path))}
         <Show when={props.input.offset !== undefined || props.input.limit !== undefined}>
           :{finiteNumber(props.input.offset) || 1}-
-          {props.input.limit ? (finiteNumber(props.input.offset) || 1) + (finiteNumber(props.input.limit) || 0) - 1 : ""}
+          {props.input.limit
+            ? (finiteNumber(props.input.offset) || 1) + (finiteNumber(props.input.limit) || 0) - 1
+            : ""}
         </Show>
       </InlineTool>
       <For each={loaded()}>
         {(filepath) => (
           <box paddingLeft={3}>
             <text fg={theme.text.muted}>
-              ↳ Loaded {pathFormatter.format(filepath)}
+              {t("↳ Loaded")} {pathFormatter.format(filepath)}
             </text>
           </box>
         )}
@@ -3971,9 +3993,16 @@ function Read(props: ToolProps) {
 function Grep(props: ToolProps) {
   const pathFormatter = usePathFormatter()
   return (
-    <InlineTool icon="✱" pending="Searching content…" complete={stringValue(props.input.pattern)} part={props.part}>
+    <InlineTool
+      icon="✱"
+      pending={t("Searching content…")}
+      complete={stringValue(props.input.pattern)}
+      part={props.part}
+    >
       Grep "{stringValue(props.input.pattern)}"{" "}
-      <Show when={stringValue(props.input.path)}>in {pathFormatter.format(stringValue(props.input.path))} </Show>
+      <Show when={stringValue(props.input.path)}>
+        {t("in")} {pathFormatter.format(stringValue(props.input.path))}{" "}
+      </Show>
       <Show when={finiteNumber(props.metadata.matches)}>
         ({finiteNumber(props.metadata.matches)} {finiteNumber(props.metadata.matches) === 1 ? "match" : "matches"})
       </Show>
@@ -3983,7 +4012,12 @@ function Grep(props: ToolProps) {
 
 function WebFetch(props: ToolProps) {
   return (
-    <InlineTool icon="%" pending="Fetching from the web…" complete={stringValue(props.input.url)} part={props.part}>
+    <InlineTool
+      icon="%"
+      pending={t("Fetching from the web…")}
+      complete={stringValue(props.input.url)}
+      part={props.part}
+    >
       WebFetch {stringValue(props.input.url)}
     </InlineTool>
   )
@@ -3993,11 +4027,11 @@ function WebSearch(props: ToolProps) {
   const ctx = use()
   const provider = createMemo(() => stringValue(props.metadata.provider))
   return (
-    <InlineTool icon="◈" pending="Searching web…" complete={stringValue(props.input.query)} part={props.part}>
-      <Show when={provider()} fallback="Web Search">
+    <InlineTool icon="◈" pending={t("Searching web…")} complete={stringValue(props.input.query)} part={props.part}>
+      <Show when={provider()} fallback={t("Web Search")}>
         {(value) => (
           <>
-            Web Search via{" "}
+            {t("Web Search via")}{" "}
             <RetryProvider
               value={{
                 id: `${ctx.sessionID}:${props.part.time.created}:${props.part.id}`,
@@ -4050,14 +4084,14 @@ function Subagent(props: ToolProps) {
       spinner={isRunning()}
       running={isRunning()}
       complete={description()}
-      pending="Delegating…"
+      pending={t("Delegating…")}
       part={props.part}
       onClick={() => {
         const id = sessionID()
         if (id) navigate({ type: "session", sessionID: id })
       }}
     >
-      {`${continuation() ? "Continue subagent" : `${Locale.titlecase(stringValue(props.input.agent) ?? stringValue(props.input.subagent_type) ?? "General")} Subagent`} — ${description() ?? "Subagent"}${model() ? ` · ${model()}` : ""}${costLabel() ? ` · ${costLabel()}` : ""}`}
+      {`${continuation() ? t("Continue subagent") : `${Locale.titlecase(stringValue(props.input.agent) ?? stringValue(props.input.subagent_type) ?? "General")} Subagent`} — ${description() ?? "Subagent"}${model() ? ` · ${model()}` : ""}${costLabel() ? ` · ${costLabel()}` : ""}`}
     </InlineTool>
   )
 }
@@ -4183,7 +4217,7 @@ function Execute(props: ToolProps) {
         onClick={openDetails}
         onErrorClick={openDetails}
       >
-        execute
+        {t("execute")}
       </InlineTool>
       <Index each={calls()}>{(call) => <ExecuteCallView call={call} />}</Index>
       <Show when={showOutput()}>
@@ -4228,7 +4262,7 @@ function Edit(props: ToolProps) {
     <Switch>
       <Match when={file()}>
         {(item) => (
-          <BlockTool path={{ label: "← Edit", value: pathFormatter.format(path()) }} part={props.part}>
+          <BlockTool path={{ label: t("← Edit"), value: pathFormatter.format(path()) }} part={props.part}>
             <box paddingLeft={1} paddingRight={1}>
               <PatchDiff
                 diff={item().patch}
@@ -4259,10 +4293,10 @@ function Edit(props: ToolProps) {
         <BlockTool
           path={
             stringValue(props.input.path)
-              ? { label: "← Edit", value: pathFormatter.format(stringValue(props.input.path)) }
+              ? { label: t("← Edit"), value: pathFormatter.format(stringValue(props.input.path)) }
               : undefined
           }
-          title={stringValue(props.input.path) ? undefined : "# Preparing edit…"}
+          title={stringValue(props.input.path) ? undefined : t("# Preparing edit…")}
           part={props.part}
           spinner={props.part.state.status === "streaming"}
         />
@@ -4302,7 +4336,8 @@ function ApplyPatch(props: ToolProps) {
             {(file) => (
               <BlockTool
                 path={{
-                  label: file.type === "add" ? "# Created" : file.type === "delete" ? "# Deleted" : "← Patched",
+                  label:
+                    file.type === "add" ? t("# Created") : file.type === "delete" ? t("# Deleted") : t("← Patched"),
                   value: pathFormatter.format(file.resource),
                 }}
                 part={props.part}
@@ -4322,13 +4357,17 @@ function ApplyPatch(props: ToolProps) {
           path={
             targets().length === 1
               ? {
-                  label: props.part.state.status === "error" ? "# Patch failed" : "Patching",
+                  label: props.part.state.status === "error" ? t("# Patch failed") : t("Patching"),
                   value: pathFormatter.format(targets()[0]),
                 }
               : undefined
           }
           title={
-            targets().length === 1 ? undefined : props.part.state.status === "error" ? "# Patch failed" : "Patching"
+            targets().length === 1
+              ? undefined
+              : props.part.state.status === "error"
+                ? t("# Patch failed")
+                : t("Patching")
           }
           part={props.part}
           spinner={props.part.state.status === "streaming" || props.part.state.status === "running"}
@@ -4346,7 +4385,7 @@ function TodoWrite(props: ToolProps) {
   return (
     <Switch>
       <Match when={props.part.state.status === "completed" && todos().length > 0}>
-        <BlockTool title="# Todos" part={props.part}>
+        <BlockTool title={t("# Todos")} part={props.part}>
           <box>
             <For each={todos()}>{(todo) => <TodoItem theme={theme} todo={todo} />}</For>
           </box>
@@ -4355,11 +4394,11 @@ function TodoWrite(props: ToolProps) {
       <Match when={true}>
         <InlineTool
           icon="⚙"
-          pending="Updating todos…"
+          pending={t("Updating todos…")}
           complete={props.part.state.status === "completed" || props.part.state.status === "error"}
           part={props.part}
         >
-          {props.part.state.status === "error" ? "Todo update failed" : "Cleared todos"}
+          {props.part.state.status === "error" ? t("Todo update failed") : t("Cleared todos")}
         </InlineTool>
       </Match>
     </Switch>
@@ -4380,7 +4419,7 @@ function Question(props: ToolProps) {
   return (
     <Switch>
       <Match when={answers()}>
-        <BlockTool title="# Questions" part={props.part}>
+        <BlockTool title={t("# Questions")} part={props.part}>
           <box gap={1}>
             <For each={questions()}>
               {(q, i) => (
@@ -4394,8 +4433,9 @@ function Question(props: ToolProps) {
         </BlockTool>
       </Match>
       <Match when={true}>
-        <InlineTool icon="→" pending="Asking questions…" complete={count()} part={props.part}>
-          Asked {count()} question{count() !== 1 ? "s" : ""}
+        <InlineTool icon="→" pending={t("Asking questions…")} complete={count()} part={props.part}>
+          {t("Asked")} {count()} {t("question")}
+          {count() !== 1 ? "s" : ""}
         </InlineTool>
       </Match>
     </Switch>
@@ -4405,7 +4445,7 @@ function Question(props: ToolProps) {
 function Skill(props: ToolProps) {
   const name = createMemo(() => stringValue(props.metadata.name) ?? stringValue(props.input.id))
   return (
-    <InlineTool icon="→" pending="Loading skill…" complete={name()} part={props.part}>
+    <InlineTool icon="→" pending={t("Loading skill…")} complete={name()} part={props.part}>
       Skill "{name()}"
     </InlineTool>
   )
@@ -4498,7 +4538,8 @@ function PatchedFiles(props: { files: ReturnType<typeof parseScriptChanges>; par
         {(file) => (
           <BlockTool
             path={{
-              label: file().type === "add" ? "# Created" : file().type === "delete" ? "# Deleted" : "← Patched",
+              label:
+                file().type === "add" ? t("# Created") : file().type === "delete" ? t("# Deleted") : t("← Patched"),
               value: pathFormatter.format(file().relativePath),
             }}
             part={props.part}

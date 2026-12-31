@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import { Plugin } from "@opencode/plugin/tui"
 import type { PanelInput } from "@opencode/plugin/tui/context"
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
@@ -242,7 +243,7 @@ export default Plugin.define({
             .finally(() => setPending((count) => count - 1))
         }
         const askNew = async (sessionID: string) => {
-          const question = await context.ui.dialog.prompt({ title: "/btw", placeholder: "Ask anything" })
+          const question = await context.ui.dialog.prompt({ title: "/btw", placeholder: t("Ask anything") })
           if (question?.trim()) await ask(sessionID, question.trim())
         }
         const showPicker = (main: string) => {
@@ -287,22 +288,22 @@ export default Plugin.define({
           commands: [
             {
               id: "session.aside",
-              title: "Ask a side question",
-              description: "Ask about the session in a side thread, without adding to the conversation",
-              group: "Session",
+              title: t("Ask a side question"),
+              description: t("Ask about the session in a side thread, without adding to the conversation"),
+              group: t("Session"),
               palette: true,
               slash: { name: "btw", aliases: ["side"], arguments: true },
               async run(input) {
                 const route = context.ui.router.current()
                 if (route.type !== "session") {
-                  toast.show({ message: "Open a session first", variant: "warning" })
+                  toast.show({ message: t("Open a session first"), variant: "warning" })
                   return
                 }
                 const session = data.session.get(route.sessionID)
                 const question = input?.trim()
                 if (!data.location.flag("side_threads", session?.location)) {
                   const asked =
-                    question || (await context.ui.dialog.prompt({ title: "/btw", placeholder: "Ask anything" }))
+                    question || (await context.ui.dialog.prompt({ title: "/btw", placeholder: t("Ask anything") }))
                   if (asked) await answer(route.sessionID, asked)
                   return
                 }
@@ -354,8 +355,8 @@ function SideThreadPanel(props: {
     commands: [
       {
         id: "btw.close",
-        title: "Close /btw side thread",
-        group: "Session",
+        title: t("Close /btw side thread"),
+        group: t("Session"),
         palette: true,
         bind: false,
         run: () => {
@@ -366,7 +367,7 @@ function SideThreadPanel(props: {
       {
         id: "btw.toggle_fullscreen",
         title: props.panel.presentation === "fullscreen" ? "Dock /btw side thread" : "Expand /btw side thread",
-        group: "Session",
+        group: t("Session"),
         palette: true,
         bind: false,
         enabled: canSplit,
@@ -385,8 +386,8 @@ function SideThreadPanel(props: {
     commands: [
       {
         id: "pane.focus.left",
-        title: "Back to main session",
-        group: "Session",
+        title: t("Back to main session"),
+        group: t("Session"),
         run: props.panel.close,
       },
     ],
@@ -438,7 +439,7 @@ export function Answer(props: {
 
   Keymap.createLayer(() => ({
     mode: "modal",
-    commands: [{ bind: "c", title: "Copy answer", group: "Dialog", run: copy }],
+    commands: [{ bind: "c", title: t("Copy answer"), group: t("Dialog"), run: copy }],
   }))
 
   useKeyboard((event) => {
@@ -471,8 +472,8 @@ export function Answer(props: {
         actions: {
           primary: [
             copied()
-              ? { title: "✓ copied", color: theme.text.feedback.success.base, onTrigger: copy }
-              : { title: "copy response", key: "c", onTrigger: copy },
+              ? { title: t("✓ copied"), color: theme.text.feedback.success.base, onTrigger: copy }
+              : { title: t("copy response"), key: "c", onTrigger: copy },
           ],
         },
       }}
@@ -481,9 +482,9 @@ export function Answer(props: {
           actions={{
             secondary: [
               copied()
-                ? { title: "✓ copied", color: theme.text.feedback.success.base, onTrigger: copy }
-                : { title: "copy", key: "c", onTrigger: copy },
-              { title: "scroll", key: "j/k ↑/↓" },
+                ? { title: t("✓ copied"), color: theme.text.feedback.success.base, onTrigger: copy }
+                : { title: t("copy"), key: "c", onTrigger: copy },
+              { title: t("scroll"), key: "j/k ↑/↓" },
             ],
           }}
         />

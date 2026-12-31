@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import { Plugin } from "@opencode/plugin/tui"
 import { createMemo, Show } from "solid-js"
 import { contextUsage } from "../../util/session"
@@ -26,14 +27,17 @@ export function SidebarContext(props: { context: Plugin.Context; sessionID: stri
     <Show when={state() || cost() > 0}>
       <box>
         <text fg={theme.text.base}>
-          <b>Context</b>
+          <b>{t("Context")}</b>
         </text>
         <Show when={state()}>
           {(value) => (
             <>
               <text fg={theme.text.muted}>{value().tokens.toLocaleString()} tokens</text>
               <Show when={value().percent !== undefined}>
-                <text fg={theme.text.muted}>{value().percent}% used</text>
+                <text fg={theme.text.muted}>
+                  {value().percent}
+                  {t("% used")}
+                </text>
               </Show>
               <Show when={value().cacheHitPercent !== undefined}>
                 <text fg={theme.text.muted}>
@@ -44,9 +48,13 @@ export function SidebarContext(props: { context: Plugin.Context; sessionID: stri
           )}
         </Show>
         <Show when={cost() > 0}>
-          <text fg={theme.text.muted}>{money.format(cost())} spent</text>
+          <text fg={theme.text.muted}>
+            {money.format(cost())} {t("spent")}
+          </text>
           <Show when={subagentCost() > 0}>
-            <text fg={theme.text.muted}>{money.format(subagentCost())} subagents</text>
+            <text fg={theme.text.muted}>
+              {money.format(subagentCost())} {t("subagents")}
+            </text>
           </Show>
         </Show>
       </box>

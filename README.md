@@ -1,3 +1,45 @@
+# OpenCode tiếng Việt
+
+Dùng OpenCode trong Terminal với menu, cài đặt, thông báo và trợ giúp bằng tiếng Việt. Bấm **Ctrl + P**, gõ `doi mo hinh` để tìm **Đổi mô hình** ngay cả khi không bật bộ gõ tiếng Việt.
+
+Bản cộng đồng của [foxrolong](https://github.com/foxrolong) dựa trên [anomalyco/opencode](https://github.com/anomalyco/opencode). Đây là bản Việt hóa độc lập. Nhóm OpenCode không tham gia phát hành bản này.
+
+## Cài trên Mac dùng chip Apple dòng M
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/foxrolong/opencode/dev/install-vi | bash
+```
+
+Bạn có thể [xem mã cài đặt](./install-vi) trước khi chạy. Để cài ngoại tuyến, tải [bộ cài ZIP v2.7.0-vi.1](https://github.com/foxrolong/opencode/releases/download/v2.7.0-vi.1/opencode-vi-darwin-arm64.zip), giải nén toàn bộ rồi mở `Cai-OpenCode.command`.
+
+Chương trình được cài tại `~/.local/bin/opencode`. Nếu đã có bản khác ở đó, bạn có thể chọn sao lưu trước khi thay thế. Nếu được hỏi thêm đường dẫn vào Zsh, nhấn Enter để đồng ý.
+
+Mở cửa sổ Terminal mới và chạy lệnh sau.
+
+```bash
+opencode
+```
+
+| Thao tác trong OpenCode | Chức năng |
+| --- | --- |
+| `Ctrl + P` | Mở bảng lệnh |
+| `/settings` | Mở cài đặt |
+| `/models` | Đổi mô hình |
+| `/connect` | Kết nối dịch vụ |
+| `/sessions` | Chọn phiên trò chuyện |
+| `/help` | Xem trợ giúp |
+
+Nếu Terminal vẫn mở bản khác, chạy `~/.local/bin/opencode --version` để kiểm tra phiên bản `v2.7.0-vi.1`. Dùng `OPENCODE_LANG=en ~/.local/bin/opencode` để mở bằng tiếng Anh một lần.
+
+Tên lệnh, phím tắt, ID mô hình và dữ liệu JSON giữ nguyên. Một số nội dung từ nhà cung cấp có thể hiện bằng tiếng Anh. Bản tải sẵn chỉ gồm giao diện Terminal.
+
+[Xem cách chạy từ mã nguồn](./README.vi.md#menu-tiếng-việt-trong-terminal) · [Các bản phát hành](https://github.com/foxrolong/opencode/releases) · [Giấy phép MIT](./LICENSE)
+
+---
+
+<details>
+<summary>Tài liệu của dự án gốc bằng tiếng Anh · Các lệnh cài bên dưới tải bản chính thức</summary>
+
 <p align="center">
   <a href="https://opencode.ai">
     <picture>
@@ -114,3 +156,5 @@ If you are working on a project that's related to OpenCode and is using "opencod
 ---
 
 **Join our community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+
+</details>

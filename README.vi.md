@@ -1,3 +1,40 @@
+# OpenCode tiếng Việt cho Terminal
+
+Bản cộng đồng độc lập do [foxrolong](https://github.com/foxrolong/opencode) duy trì, dựa trên [OpenCode](https://github.com/anomalyco/opencode). Nhóm OpenCode không phát hành bản Việt hóa này.
+
+## Cài bản tiếng Việt trên Mac dùng chip Apple dòng M
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/foxrolong/opencode/dev/install-vi | bash
+```
+
+Hoặc tải [bộ cài ZIP](https://github.com/foxrolong/opencode/releases/download/v2.7.0-vi.1/opencode-vi-darwin-arm64.zip), giải nén rồi mở `Cai-OpenCode.command`. Mở cửa sổ Terminal mới, chạy `opencode` và nhấn `Ctrl + P`.
+
+### Menu tiếng Việt trong Terminal
+
+Dùng `OPENCODE_LANG=vi opencode` để chọn tiếng Việt hoặc `OPENCODE_LANG=en opencode` để chọn tiếng Anh. Gõ `/` để xem lệnh nhanh hoặc `/settings` để mở cài đặt.
+
+Để tự biên dịch từ mã nguồn trên Mac dùng chip Apple dòng M, cài Git và Bun 1.4.4 rồi chạy từng bước sau trong Terminal.
+
+```bash
+git clone --depth 1 --branch dev https://github.com/foxrolong/opencode.git
+cd opencode
+bun install --frozen-lockfile --ignore-scripts --filter opencode --filter @opencode/cli --filter @opencode/core --filter @opencode/tui --filter @opencode/util --filter @opencode/script
+cd packages/cli
+DEST=$(mktemp -d "$PWD/dist-vi.XXXXXXXX") && \
+  OPENCODE_DEFAULT_LANG=vi OPENCODE_CHANNEL=vi OPENCODE_VERSION=2.7.0-vi.1 bun run build --single --skip-install --skip-web-ui --outdir="$DEST"
+"$DEST/cli-darwin-arm64/bin/opencode" --version
+"$DEST/cli-darwin-arm64/bin/opencode"
+```
+
+Luôn chọn thư mục đầu ra mới vì quá trình biên dịch sẽ xóa nội dung cũ trong thư mục đó. Quy trình này chỉ tạo bản chạy thử, giữ nguyên ứng dụng đã cài.
+
+---
+
+## Tài liệu của dự án gốc
+
+Các lệnh cài đặt dưới đây dành cho bản chính thức và có thể thay thế bản tiếng Việt.
+
 <p align="center">
   <a href="https://opencode.ai">
     <picture>

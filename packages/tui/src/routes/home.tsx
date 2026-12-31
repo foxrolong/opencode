@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { Prompt, type PromptRef } from "../component/prompt"
 import { createEffect, createMemo, createSignal, onMount, Show, untrack } from "solid-js"
 import { Logo } from "../component/logo"
@@ -19,7 +20,7 @@ import { FadeInText } from "../component/fade-in-text"
 import { hasConnectedProvider } from "../util/connected-provider"
 
 const placeholder = {
-  normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
+  normal: [t("Fix a TODO in the codebase"), t("What is the tech stack of this project?"), t("Fix broken tests")],
   shell: ["ls -la", "git status", "pwd"],
 }
 
@@ -164,7 +165,7 @@ function ConnectTip() {
             ●{" "}
           </text>
           <text flexShrink={1} fg={theme.text.muted} wrapMode="word">
-            Run <span style={{ fg: theme.text.base }}>/connect</span> to add a provider and start coding
+            {t("Run")} <span style={{ fg: theme.text.base }}>/connect</span> {t("to add a provider and start coding")}
           </text>
         </box>
       </box>
@@ -212,10 +213,10 @@ function UpdateNotification(props: { width: number }) {
                   </span>
                 </Show>
                 {remote
-                  ? "remote server update available"
+                  ? t("remote server update available")
                   : state.type === "installed"
-                    ? ` restart to use v${state.version}`
-                    : ` to install v${state.version}`}
+                    ? ` ${t("restart to use")} v${state.version}`
+                    : ` ${t("to install")} v${state.version}`}
               </FadeInText>
             </box>
           </Show>

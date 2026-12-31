@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import type { MouseEvent } from "@opentui/core"
 import { useRenderer } from "@opentui/solid"
 import { useTerminalDimensions } from "../../util/terminal-dimensions"
@@ -79,9 +80,9 @@ export function MediaPip(props: { pip: MediaPipRequest }) {
   )
 
   const commands = [
-    { id: "media.pip.toggle", title: "Picture-in-picture: play or pause", run: transport.toggle },
-    { id: "media.pip.expand", title: "Picture-in-picture: open in viewer", run: expand },
-    { id: "media.pip.close", title: "Picture-in-picture: close", run: media.closePip },
+    { id: "media.pip.toggle", title: t("Picture-in-picture: play or pause"), run: transport.toggle },
+    { id: "media.pip.expand", title: t("Picture-in-picture: open in viewer"), run: expand },
+    { id: "media.pip.close", title: t("Picture-in-picture: close"), run: media.closePip },
   ]
   Keymap.createLayer(() => ({
     mode: "global",

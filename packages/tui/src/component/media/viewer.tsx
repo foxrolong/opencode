@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import {
   CliRenderEvents,
   RGBA,
@@ -32,27 +33,27 @@ const OSD_MS = 1_200
 const PLAYABLE_HINT = "The viewer plays MP4, MOV and M4V files with H.264 video and AAC audio."
 const KEYS = [
   {
-    title: "Playback",
+    title: t("Playback"),
     keys: [
       ["space", "Play or pause"],
       ["⇧← ⇧→", "Seek 5 seconds"],
       [", .", "Step one frame"],
       ["0–9", "Jump to 0–90%"],
-      ["↑ ↓", "Volume"],
+      ["↑ ↓", t("Volume")],
       ["m", "Mute"],
       ["l", "Loop"],
     ],
   },
   {
-    title: "Navigate",
+    title: t("Navigate"),
     keys: [
       ["← →", "Previous or next"],
       ["p", "Picture-in-picture"],
-      ["esc", "Close"],
+      ["esc", t("Close")],
     ],
   },
   {
-    title: "View",
+    title: t("View"),
     keys: [
       ["+ -", "Zoom"],
       ["f", "Fit, fill, actual size"],
@@ -60,7 +61,7 @@ const KEYS = [
       ["⇧← ⇧→", "Pan a zoomed picture"],
       ["drag", "Pan a zoomed picture"],
       ["i", "Details"],
-      ["c", "Copy path"],
+      ["c", t("Copy path")],
       ["?", "Keys"],
     ],
   },
@@ -253,10 +254,10 @@ export function MediaViewer(props: { request: MediaViewerRequest }) {
         if (keys() || info()) return batch(() => (setKeys(false), setInfo(false)))
         media.closeViewer()
       }),
-      command("[,pageup", "Previous item", () => go(index() - 1)),
-      command("],pagedown", "Next item", () => go(index() + 1)),
-      command("left", "Previous item", () => go(index() - 1)),
-      command("right", "Next item", () => go(index() + 1)),
+      command("[,pageup", t("Previous item"), () => go(index() - 1)),
+      command("],pagedown", t("Next item"), () => go(index() + 1)),
+      command("left", t("Previous item"), () => go(index() - 1)),
+      command("right", t("Next item"), () => go(index() + 1)),
       command("up", "Pan up or volume up", () => arrow(0, -1)),
       command("down", "Pan down or volume down", () => arrow(0, 1)),
       command("shift+left", "Pan left or seek back", () => arrow(-1, 0)),
@@ -282,7 +283,7 @@ export function MediaViewer(props: { request: MediaViewerRequest }) {
         zoom((_, view) => ({ ...view, zoom: target }), target === 1 ? "Fit" : target === fill ? "Fill" : "Actual size")
       }),
       command("i", "Media details", () => setInfo((value) => !value)),
-      command("c", "Copy path", () => (mediaPath(current()) ? fileActions.copy() : flash("No file to copy"))),
+      command("c", t("Copy path"), () => (mediaPath(current()) ? fileActions.copy() : flash("No file to copy"))),
       command("?,shift+?,shift+/", "Keys", () => {
         setKeyScroll(0)
         setKeys((value) => !value)

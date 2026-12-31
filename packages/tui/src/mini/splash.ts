@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 // Entry and exit splash banners for direct interactive mode scrollback.
 //
 // The entry header is a single flex row; the exit banner retains its cell-based
@@ -20,7 +21,7 @@ import { monoTruncate } from "./mono"
 import type { RunSplashTheme } from "./theme"
 
 const SPLASH_TITLE_LIMIT = 50
-const SPLASH_TITLE_FALLBACK = "Untitled session"
+const SPLASH_TITLE_FALLBACK = t("Untitled session")
 
 type SplashInput = {
   title: string | undefined
@@ -179,8 +180,8 @@ function buildExit(input: SplashWriterInput, ctx: ScrollbackRenderContext): Scro
   const mark = input.mono ? ["[O]"] : go.right.slice(1)
   const top = 1
   const body_left = (mark[0]?.length ?? 0) + 2
-  const session = "Session  "
-  const label = "Continue "
+  const session = t("Session").padEnd(8) + " "
+  const label = t("Continue").padEnd(8) + " "
   const command = `opencode mini -s ${meta.session_id}`
   const wide = body_left + stringWidth(label + command) <= width
   const commandHeight = wide ? 1 : Math.ceil(stringWidth(command) / width)

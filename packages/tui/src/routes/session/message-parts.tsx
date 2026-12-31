@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import { createMemo, createSignal, Match, Show, Switch } from "solid-js"
 import { RGBA, TextAttributes, type MouseEvent } from "@opentui/core"
 import { useRenderer, type JSX } from "@opentui/solid"
@@ -182,7 +183,7 @@ function ReasoningHeader(props: {
     <Switch>
       <Match when={!props.done}>
         <box flexDirection="row">
-          <Spinner color={fg()}>{props.title ? "Thinking: " + props.title : "Thinking"}</Spinner>
+          <Spinner color={fg()}>{props.title ? `${t("Thinking")}: ${props.title}` : t("Thinking")}</Spinner>
         </box>
       </Match>
       <Match when={true}>
@@ -190,7 +191,7 @@ function ReasoningHeader(props: {
           <Show when={props.toggleable}>
             <span>{props.open ? "- " : "+ "}</span>
           </Show>
-          <span>Thought</span>
+          <span>{t("Thought")}</span>
           <Show when={props.title || props.duration}>
             <span>: </span>
           </Show>

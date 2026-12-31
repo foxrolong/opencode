@@ -1,3 +1,4 @@
+import { displayModel, t } from "../../i18n"
 import { RGBA, TextAttributes, type BoxRenderable } from "@opentui/core"
 import { useTerminalDimensions } from "../../util/terminal-dimensions"
 import { createMemo, createSignal, Show } from "solid-js"
@@ -43,7 +44,7 @@ export function PromptMetadataRow(props: {
     return !/\bfree$/i.test(props.model.trim())
   })
   const openModel = () => {
-    if (!local.model.current() || props.model === "No provider selected") {
+    if (!local.model.current() || props.model === t("No provider selected")) {
       keymap.dispatch("provider.connect")
       return
     }
@@ -56,7 +57,7 @@ export function PromptMetadataRow(props: {
       terminalWidth: dimensions().width,
       agent: props.agent ?? "",
       auto: props.auto,
-      model: props.model,
+      model: displayModel(props.model),
       provider: props.provider,
       free: free(),
       variant: props.variant,
@@ -83,7 +84,7 @@ export function PromptMetadataRow(props: {
           {(agent) => <text fg={fade(props.highlight, props.agentAlpha)}>{agent()}</text>}
         </Show>
         <Show when={props.mode === "normal" && layout().auto}>
-          <text fg={fade(theme.text.muted, props.agentAlpha)}>auto</text>
+          <text fg={fade(theme.text.muted, props.agentAlpha)}>{t("auto")}</text>
         </Show>
         <Show when={props.mode === "normal" && layout().model}>
           <box flexDirection="row" gap={1} flexGrow={1} flexShrink={1} minWidth={0}>
@@ -119,7 +120,7 @@ export function PromptMetadataRow(props: {
                   ·
                 </text>
                 <text flexShrink={0} fg={fade(theme.text.muted, props.modelAlpha)}>
-                  Free
+                  {t("Free")}
                 </text>
               </Show>
             </box>
@@ -212,10 +213,10 @@ function promptMetadataLayout(input: {
 function text(input: Layout) {
   return [
     ...(input.agent ? [input.agent] : []),
-    ...(input.auto ? ["auto"] : []),
+    ...(input.auto ? [t("auto")] : []),
     ...(input.model ? [...(input.agent ? ["·"] : []), input.model] : []),
     ...(input.provider ? [input.provider] : []),
-    ...(input.free ? ["·", "Free"] : []),
+    ...(input.free ? ["·", t("Free")] : []),
     ...(input.variant ? ["·", input.variant] : []),
     ...(input.limit ? [` ${input.limit}`] : []),
   ].join(" ")

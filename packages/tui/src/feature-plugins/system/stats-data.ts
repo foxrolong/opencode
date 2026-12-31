@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import type { SessionStatsInfo } from "@opencode/client"
 import { TokenUsage } from "@opencode/schema/token-usage"
 
@@ -7,9 +8,9 @@ export function statsMetrics(stats: SessionStatsInfo) {
       label: "tokens",
       value: TokenUsage.total(stats.tokens),
     },
-    { label: "best streak", value: stats.streak },
-    { label: "active days", value: stats.activeDays },
-    { label: "sessions", value: stats.sessions },
+    { label: t("best streak"), value: stats.streak },
+    { label: t("active days"), value: stats.activeDays },
+    { label: t("sessions"), value: stats.sessions },
   ]
 }
 

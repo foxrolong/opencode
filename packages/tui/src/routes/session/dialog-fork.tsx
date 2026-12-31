@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import { createMemo, createSignal, onMount, Show } from "solid-js"
 import { useData } from "../../context/data"
 import { useRoute } from "../../context/route"
@@ -46,7 +47,7 @@ export function DialogFork(props: { sessionID: string; messageID?: string; onMov
       prompt: prompt && { ...prompt, agents: prompt.agents ?? [] },
     })
     dialog.clear()
-    toast.show({ message: "Forked session", variant: "success", duration: 4000 })
+    toast.show({ message: t("Forked session"), variant: "success", duration: 4000 })
   }
 
   onMount(() => {
@@ -64,7 +65,7 @@ export function DialogFork(props: { sessionID: string; messageID?: string; onMov
 
   const options = createMemo((): DialogSelectOption<string | undefined>[] => [
     {
-      title: "Full session",
+      title: t("Full session"),
       value: undefined,
       onSelect: () => fork(),
     },
@@ -83,12 +84,12 @@ export function DialogFork(props: { sessionID: string; messageID?: string; onMov
     <Show
       when={!pending()}
       fallback={
-        <DialogLayout inset={DIALOG_LIST_INSET} header={<DialogHeader title="Fork session" />}>
-          <Spinner>Forking session…</Spinner>
+        <DialogLayout inset={DIALOG_LIST_INSET} header={<DialogHeader title={t("Fork session")} />}>
+          <Spinner>{t("Forking session…")}</Spinner>
         </DialogLayout>
       }
     >
-      <DialogSelect onMove={(option) => props.onMove?.(option.value)} title="Fork session" options={options()} />
+      <DialogSelect onMove={(option) => props.onMove?.(option.value)} title={t("Fork session")} options={options()} />
     </Show>
   )
 }

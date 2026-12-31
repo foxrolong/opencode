@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { TextareaRenderable } from "@opentui/core"
 import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
@@ -69,14 +70,14 @@ export function DialogPrompt(props: DialogPromptProps) {
     commands: [
       {
         id: "dialog.prompt.submit",
-        title: "Submit dialog prompt",
-        group: "Dialog",
+        title: t("Submit dialog prompt"),
+        group: t("Dialog"),
         run: confirm,
       },
       ...(props.actions ?? []).map((action) => ({
         id: action.command,
         title: action.commandTitle ?? action.title,
-        group: "Dialog",
+        group: t("Dialog"),
         run: () => action.onTrigger(handle),
       })),
     ],
@@ -89,8 +90,8 @@ export function DialogPrompt(props: DialogPromptProps) {
     commands: [
       {
         bind: "escape",
-        title: "Back",
-        group: "Dialog",
+        title: t("Back"),
+        group: t("Dialog"),
         run: () => {
           if (renderer.getSelection()) {
             renderer.clearSelection()
@@ -141,14 +142,17 @@ export function DialogPrompt(props: DialogPromptProps) {
       }
       buttons={
         newDesigns() ? (
-          <DialogButtons buttons={[{ label: "Submit", run: confirm }]} active={0} hints={extraActions()} />
+          <DialogButtons buttons={[{ label: t("Submit"), run: confirm }]} active={0} hints={extraActions()} />
         ) : undefined
       }
       legacyFooter={
-        <Show when={!props.busy} fallback={<text fg={theme.text.muted}>processing…</text>}>
+        <Show when={!props.busy} fallback={<text fg={theme.text.muted}>{t("processing…")}</text>}>
           <DialogFooter
             actions={{
-              secondary: [{ title: "submit", command: "dialog.prompt.submit", onTrigger: confirm }, ...extraActions()],
+              secondary: [
+                { title: t("submit"), command: "dialog.prompt.submit", onTrigger: confirm },
+                ...extraActions(),
+              ],
             }}
           />
         </Show>
@@ -164,7 +168,7 @@ export function DialogPrompt(props: DialogPromptProps) {
             setTextareaTarget(val)
           }}
           initialValue={props.value}
-          placeholder={props.placeholder ?? "Enter text"}
+          placeholder={props.placeholder ?? t("Enter text")}
           placeholderColor={theme.text.muted}
           textColor={props.busy ? theme.text.formfield.disabled : theme.text.formfield.base}
           focusedTextColor={props.busy ? theme.text.formfield.disabled : theme.text.formfield.base}
@@ -172,7 +176,7 @@ export function DialogPrompt(props: DialogPromptProps) {
           cursorStyle={cursorStyle()}
         />
         <Show when={props.busy}>
-          <Spinner color={theme.text.muted}>{props.busyText ?? "Working…"}</Spinner>
+          <Spinner color={theme.text.muted}>{props.busyText ?? t("Working…")}</Spinner>
         </Show>
       </box>
     </DialogLayout>

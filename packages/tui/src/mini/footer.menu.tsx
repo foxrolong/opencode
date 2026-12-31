@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 /** @jsxImportSource @opentui/solid */
 import { TextAttributes, type ColorInput } from "@opentui/core"
 import { type JSX } from "@opentui/solid"
@@ -194,7 +195,7 @@ export function RunFooterMenu(props: {
             backgroundColor={props.background ? props.theme().shade : transparent}
           >
             <text fg={props.theme().muted} wrapMode="none" truncate>
-              {props.empty ?? "No matching items"}
+              {props.empty ?? t("No matching items")}
             </text>
           </box>
         </box>

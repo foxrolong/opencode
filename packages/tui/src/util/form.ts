@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import type { FormField, FormValue } from "@opencode/client"
 
 export type FormAnswerField = Exclude<FormField, { type: "external" }>
@@ -48,8 +49,8 @@ export function formRows(field: FormField | undefined): FormRow[] {
   if (!field) return []
   if (field.type === "boolean")
     return [
-      { value: true, label: "Yes" },
-      { value: false, label: "No" },
+      { value: true, label: t("Yes") },
+      { value: false, label: t("No") },
     ]
   const options = field.type === "multiselect" ? field.options : field.type === "string" ? field.options : undefined
   if (!options) return []
@@ -70,11 +71,11 @@ export function formSelected(field: FormField | undefined, value: FormValue | un
 }
 
 export function formValidateValue(field: FormAnswerField, value: FormValue | undefined): string | undefined {
-  if (value === undefined) return field.required ? "Answer required" : undefined
+  if (value === undefined) return field.required ? t("Answer required") : undefined
   if (field.required && (value === "" || (Array.isArray(value) && value.length === 0)))
-    return field.type === "multiselect" ? "Select at least one option" : "Answer required"
+    return field.type === "multiselect" ? t("Select at least one option") : t("Answer required")
   if (field.type === "string") {
-    if (typeof value !== "string") return "Expected text"
+    if (typeof value !== "string") return t("Expected text")
     if (field.minLength !== undefined && value.length < field.minLength)
       return `Must be at least ${field.minLength} characters`
     if (field.maxLength !== undefined && value.length > field.maxLength)
@@ -86,27 +87,27 @@ export function formValidateValue(field: FormAnswerField, value: FormValue | und
         return `Invalid pattern: ${field.pattern}`
       }
     }
-    if (field.format === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Expected an email address"
-    if (field.format === "uri" && !validURL(value)) return "Expected a URL"
-    if (field.format === "date" && !validDate(value)) return "Expected a date (YYYY-MM-DD)"
-    if (field.format === "date-time" && Number.isNaN(new Date(value).getTime())) return "Expected a date and time"
+    if (field.format === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return t("Expected an email address")
+    if (field.format === "uri" && !validURL(value)) return t("Expected a URL")
+    if (field.format === "date" && !validDate(value)) return t("Expected a date (YYYY-MM-DD)")
+    if (field.format === "date-time" && Number.isNaN(new Date(value).getTime())) return t("Expected a date and time")
     if (field.options && !field.custom && !field.options.some((option) => option.value === value))
-      return "Select an available option"
+      return t("Select an available option")
     return
   }
   if (field.type === "number" || field.type === "integer") {
-    if (typeof value !== "number" || !Number.isFinite(value)) return "Expected a number"
-    if (field.type === "integer" && !Number.isInteger(value)) return "Expected an integer"
+    if (typeof value !== "number" || !Number.isFinite(value)) return t("Expected a number")
+    if (field.type === "integer" && !Number.isInteger(value)) return t("Expected an integer")
     if (typeof field.minimum === "number" && value < field.minimum) return `Must be at least ${field.minimum}`
     if (typeof field.maximum === "number" && value > field.maximum) return `Must be at most ${field.maximum}`
     return
   }
-  if (field.type === "boolean") return typeof value === "boolean" ? undefined : "Expected yes or no"
-  if (!Array.isArray(value)) return "Expected selections"
+  if (field.type === "boolean") return typeof value === "boolean" ? undefined : t("Expected yes or no")
+  if (!Array.isArray(value)) return t("Expected selections")
   if (field.minItems !== undefined && value.length < field.minItems) return `Select at least ${field.minItems}`
   if (field.maxItems !== undefined && value.length > field.maxItems) return `Select at most ${field.maxItems}`
   if (!field.custom && value.some((item) => !field.options.some((option) => option.value === item)))
-    return "Select only available options"
+    return t("Select only available options")
 }
 
 export function formDisplayValue(field: FormAnswerField, value: FormValue | undefined, emptyMultiselect: string) {

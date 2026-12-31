@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { createStore } from "solid-js/store"
 import { dedupeWith } from "effect/Array"
 import { createSimpleContext } from "./helper"
@@ -49,13 +50,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
     const activeSessionID = () => focusedSession() ?? routedSessionID()
     const isSide = (sessionID: string | undefined) =>
       sessionID !== undefined && data.session.sideParent(sessionID) !== undefined
-    createEffect(
-      on(
-        routedSessionID,
-        () => setFocusedSession(undefined),
-        { defer: true },
-      ),
-    )
+    createEffect(on(routedSessionID, () => setFocusedSession(undefined), { defer: true }))
 
     const models = () => data.location.model.list(location.ref)
     const providers = () => data.location.provider.list(location.ref)
@@ -382,8 +377,8 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
       function parseSelection(value: ModelSelection | undefined) {
         if (!value) {
           return {
-            provider: "Connect a provider",
-            model: "No provider selected",
+            provider: t("Connect a provider"),
+            model: t("No provider selected"),
             reasoning: false,
           }
         }
@@ -391,7 +386,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
         const info = findModel(value)
         return {
           provider: provider?.name ?? value.providerID,
-          model: info?.name ?? `${value.modelID} (unavailable)`,
+          model: info?.name ?? `${value.modelID} (${t("unavailable")})`,
           reasoning: (info?.variants?.length ?? 0) !== 0,
         }
       }
@@ -469,7 +464,7 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
           if (!favorites.length) {
             toast.show({
               variant: "info",
-              message: "Add a favorite model to use this shortcut",
+              message: t("Add a favorite model to use this shortcut"),
               duration: 3000,
             })
             return

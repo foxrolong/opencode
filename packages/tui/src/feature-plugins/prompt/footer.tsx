@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import { Plugin } from "@opencode/plugin/tui"
 import { createMemo, createSignal, Match, Show, Switch, useContext } from "solid-js"
 import { contextUsage, formatContextUsage } from "../../util/session"
@@ -74,7 +75,7 @@ export function PromptFooter(props: {
       width: Math.max(0, dimensions().width - 8),
       core: items.core,
       extras: items.extras,
-      shortcuts: command ? [`${command} commands`] : [],
+      shortcuts: command ? [`${command} ${t("commands")}`] : [],
     })
   })
 
@@ -125,7 +126,7 @@ export function PromptFooter(props: {
               flexShrink={0}
             >
               {shortcut("agent.cycle")}{" "}
-              <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>agents</span>
+              <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>{t("agents")}</span>
             </text>
           </Match>
         </Switch>
@@ -137,7 +138,7 @@ export function PromptFooter(props: {
             flexShrink={0}
           >
             {shortcut("command.palette.show")}{" "}
-            <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>commands</span>
+            <span style={interactive() ? { fg: props.context.theme.text.muted } : {}}>{t("commands")}</span>
           </text>
         </Show>
       </Match>
@@ -145,7 +146,7 @@ export function PromptFooter(props: {
         <text fg={props.context.theme.text.base} flexShrink={0}>
           esc{" "}
           <span style={{ fg: props.context.theme.text.muted }}>
-            {dimensions().width < 44 ? "shell" : "exit shell mode"}
+            {dimensions().width < 44 ? "shell" : t("exit shell mode")}
           </span>
         </text>
       </Match>

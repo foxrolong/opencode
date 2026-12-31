@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { ClientError } from "@opencode/client/promise"
 import { createSignal, onCleanup, onMount, Show } from "solid-js"
 import { useClient } from "../context/client"
@@ -43,7 +44,7 @@ export function MigrationOverlay(props: { interval?: number }) {
       setProgress(undefined)
       toast.show({
         variant: "error",
-        title: "Data migration failed",
+        title: t("Data migration failed"),
         message: errorMessage(error),
         duration: 10_000,
       })

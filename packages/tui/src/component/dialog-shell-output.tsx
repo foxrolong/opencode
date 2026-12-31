@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { isShellNotFoundError, type LocationRef, type ShellInfo } from "@opencode/client"
@@ -110,7 +111,7 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
 
   const copyAction = (kind: "command" | "output", key: string) =>
     copied() === kind
-      ? { title: "✓ copied", color: theme.text.feedback.success.base, onTrigger: () => copy(kind) }
+      ? { title: t("✓ copied"), color: theme.text.feedback.success.base, onTrigger: () => copy(kind) }
       : { title: `copy ${kind}`, key, onTrigger: () => copy(kind) }
 
   Keymap.createLayer(() => ({
@@ -118,16 +119,16 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
     commands: [
       ...(newDesigns()
         ? [
-            { bind: "c", title: "Copy command", group: "Shell", run: () => copy("command") },
-            { bind: "o", title: "Copy output", group: "Shell", run: () => copy("output") },
+            { bind: "c", title: t("Copy command"), group: "Shell", run: () => copy("command") },
+            { bind: "o", title: t("Copy output"), group: "Shell", run: () => copy("output") },
           ]
         : []),
-      { bind: "up", title: "Scroll output up", group: "Shell", run: () => scroll?.scrollBy(-1) },
-      { bind: "down", title: "Scroll output down", group: "Shell", run: () => scroll?.scrollBy(1) },
-      { bind: "pageup", title: "Previous output page", group: "Shell", run: () => scroll?.scrollBy(-height()) },
-      { bind: "pagedown", title: "Next output page", group: "Shell", run: () => scroll?.scrollBy(height()) },
-      { bind: "home", title: "First loaded output", group: "Shell", run: () => scroll?.scrollTo(0) },
-      { bind: "end", title: "Follow shell output", group: "Shell", run: () => scroll?.scrollTo(Infinity) },
+      { bind: "up", title: t("Scroll output up"), group: "Shell", run: () => scroll?.scrollBy(-1) },
+      { bind: "down", title: t("Scroll output down"), group: "Shell", run: () => scroll?.scrollBy(1) },
+      { bind: "pageup", title: t("Previous output page"), group: "Shell", run: () => scroll?.scrollBy(-height()) },
+      { bind: "pagedown", title: t("Next output page"), group: "Shell", run: () => scroll?.scrollBy(height()) },
+      { bind: "home", title: t("First loaded output"), group: "Shell", run: () => scroll?.scrollTo(0) },
+      { bind: "end", title: t("Follow shell output"), group: "Shell", run: () => scroll?.scrollTo(Infinity) },
     ],
   }))
 
@@ -138,7 +139,7 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
           gap={dimensions().width < 60 ? 1 : 2}
           titleView={
             <text fg={theme.text.base} attributes={TextAttributes.BOLD} flexGrow={1}>
-              Shell output
+              {t("Shell output")}
             </text>
           }
         >
@@ -148,7 +149,7 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
       footer={{
         actions: {
           primary: [
-            { title: "follow", key: "end", onTrigger: () => scroll?.scrollTo(Infinity) },
+            { title: t("follow"), key: "end", onTrigger: () => scroll?.scrollTo(Infinity) },
             copyAction("command", "c"),
             copyAction("output", "o"),
           ],
@@ -158,9 +159,9 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
         <DialogFooter
           actions={{
             secondary: [
-              { title: "scroll", key: "↑/↓" },
-              { title: "follow", key: "end" },
-              { title: "back", key: "esc" },
+              { title: t("scroll"), key: "↑/↓" },
+              { title: t("follow"), key: "end" },
+              { title: t("back"), key: "esc" },
             ],
           }}
         />
@@ -171,7 +172,7 @@ export function DialogShellOutput(props: { shell: ShellInfo; location: LocationR
           {props.shell.command}
         </text>
         <Show when={omitted()}>
-          <text fg={theme.text.muted}>Earlier output omitted · showing recent output</text>
+          <text fg={theme.text.muted}>{t("Earlier output omitted · showing recent output")}</text>
         </Show>
         <scrollbox
           id="shell-output-scroll"

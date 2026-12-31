@@ -1,3 +1,4 @@
+import { t } from "../../../i18n"
 import { createEffect, createMemo, For, onCleanup, Show } from "solid-js"
 import { TextAttributes } from "@opentui/core"
 import { useTheme } from "../../../context/theme"
@@ -58,10 +59,10 @@ export function Composer(props: ComposerProps) {
     enabled: () => props.open,
     priority: 1,
     commands: [
-      { bind: "left", title: "Previous tab", group: "Composer", run: () => switchTab(-1) },
-      { bind: "right", title: "Next tab", group: "Composer", run: () => switchTab(1) },
-      { bind: "escape", title: "Close composer", group: "Composer", run: close },
-      { bind: "ctrl+c", title: "Close composer", group: "Composer", run: close },
+      { bind: "left", title: t("Previous tab"), group: t("Composer"), run: () => switchTab(-1) },
+      { bind: "right", title: t("Next tab"), group: t("Composer"), run: () => switchTab(1) },
+      { bind: "escape", title: t("Close composer"), group: t("Composer"), run: close },
+      { bind: "ctrl+c", title: t("Close composer"), group: t("Composer"), run: close },
     ],
   }))
 
@@ -129,7 +130,7 @@ export function Composer(props: ComposerProps) {
               <Show when={tabList().length > 1}>
                 <text>
                   <span style={{ fg: theme.text.base }}>
-                    <b>tabs</b>{" "}
+                    <b>{t("tabs")}</b>{" "}
                   </span>
                   <span style={{ fg: theme.text.muted }}>←/→</span>
                 </text>

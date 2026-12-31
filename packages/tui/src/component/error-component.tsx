@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { TextAttributes, type ScrollBoxRenderable } from "@opentui/core"
 import { useKeyboard } from "@opentui/solid"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
@@ -60,7 +61,7 @@ export function ErrorComponent(props: { error: Error; reset: () => void; mode?: 
       copy: true,
       onUse: copyReport,
     },
-    { key: "r", label: () => "Restart", onUse: props.reset },
+    { key: "r", label: () => t("Restart"), onUse: props.reset },
     { key: "q", label: () => "Quit", onUse: () => exit() },
   ]
   const [selected, setSelected] = createSignal(0)

@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import type { ModelInfo, SessionMessageAssistant } from "@opencode/client"
 import { GoRefusal } from "@opencode/schema/go-refusal"
 import { TextAttributes } from "@opentui/core"
@@ -91,7 +92,7 @@ export function DialogUsage() {
   Keymap.createLayer(() => ({
     mode: "modal",
     enabled: limits.info() === null,
-    commands: [{ bind: "return", title: "Sign in", group: "Dialog", run: connect }],
+    commands: [{ bind: "return", title: t("Sign in"), group: t("Dialog"), run: connect }],
   }))
   onMount(() => limits.load(true))
   const key = (model: ModelInfo) => `${model.providerID}/${model.id}`
@@ -120,16 +121,16 @@ export function DialogUsage() {
       <Match when={limits.info()}>
         {(info) => (
           <DialogSelect
-            title="Usage"
+            title={t("Usage")}
             description={[
               info().workspace.name ? `Workspace: ${info().workspace.name}` : undefined,
               rows().length > 0
-                ? `${go().length > 0 ? "Console limits reset" : "Resets"} ${formatReset(resets())}`
+                ? `${go().length > 0 ? "Console limits reset" : t("Resets")} ${formatReset(resets())}`
                 : undefined,
             ]
               .filter(Boolean)
               .join(" · ")}
-            placeholder="Search limits"
+            placeholder={t("Search limits")}
             options={[
               ...go().map((row) => ({
                 title: row.title,
@@ -153,7 +154,7 @@ export function DialogUsage() {
             emptyView={
               <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
                 <text fg={theme.text.muted} wrapMode="word">
-                  No limits apply to your models. Paid models stop only if the workspace runs out of balance.
+                  {t("No limits apply to your models. Paid models stop only if the workspace runs out of balance.")}
                 </text>
               </box>
             }
@@ -162,17 +163,17 @@ export function DialogUsage() {
       </Match>
       <Match when={limits.info() === null}>
         <DialogLayout
-          header={<DialogHeader title="Usage" />}
-          footer={{ actions: { primary: [{ title: "sign in", key: "enter", onTrigger: connect }] } }}
+          header={<DialogHeader title={t("Usage")} />}
+          footer={{ actions: { primary: [{ title: t("sign in"), key: "enter", onTrigger: connect }] } }}
         >
           <text fg={theme.text.muted} wrapMode="word">
-            Sign in to OpenCode Console with /connect to see your workspace's usage limits.
+            {t("Sign in to OpenCode Console with /connect to see your workspace's usage limits.")}
           </text>
         </DialogLayout>
       </Match>
       <Match when={true}>
-        <DialogLayout header={<DialogHeader title="Usage" />}>
-          <text fg={theme.text.muted}>Loading…</text>
+        <DialogLayout header={<DialogHeader title={t("Usage")} />}>
+          <text fg={theme.text.muted}>{t("Loading…")}</text>
         </DialogLayout>
       </Match>
     </Switch>
@@ -198,24 +199,33 @@ export function DialogUsageModel(props: { model: ModelInfo }) {
         <DialogHeader
           titleView={
             <text fg={theme.text.base}>
-              <span style={{ fg: theme.text.muted }}>Usage › </span>
+              <span style={{ fg: theme.text.muted }}>{t("Usage ›")} </span>
               {props.model.name}
             </text>
           }
         />
       }
     >
-      <Show when={usage()} fallback={<text fg={theme.text.muted}>No limits apply to {props.model.name}.</text>}>
+      <Show
+        when={usage()}
+        fallback={
+          <text fg={theme.text.muted}>
+            {t("No limits apply to")} {props.model.name}.
+          </text>
+        }
+      >
         {(value) => (
           <box gap={1}>
             <box>
               <text fg={short() ? theme.text.feedback.error.base : theme.text.base} attributes={TextAttributes.BOLD}>
-                {formatDollars(value().left)} remaining
+                {formatDollars(value().left)} {t("remaining")}
               </text>
-              <text fg={theme.text.muted}>Resets {formatReset(value().resetsAt)}</text>
+              <text fg={theme.text.muted}>
+                {t("Resets")} {formatReset(value().resetsAt)}
+              </text>
             </box>
             <box>
-              <text fg={theme.text.muted}>Limits</text>
+              <text fg={theme.text.muted}>{t("Limits")}</text>
               <For each={value().limits}>
                 {(item, index) => (
                   <box>
@@ -232,7 +242,7 @@ export function DialogUsageModel(props: { model: ModelInfo }) {
                       >
                         {index() === 0 ? "•" : "-"}{" "}
                       </span>
-                      {formatDollars(item.spent)} used of {formatDollars(item.budget.limit)}
+                      {formatDollars(item.spent)} {t("used of")} {formatDollars(item.budget.limit)}
                     </text>
                     <box paddingLeft={2}>
                       <text fg={theme.text.muted} wrapMode="word">
@@ -288,7 +298,7 @@ export function useUsageAlerts(sessionID: () => string) {
         title: `${model.name} limit reached`,
         message: `Resets ${formatReset(usage.resetsAt)}`,
         variant: "error",
-        action: { label: "Switch model", run: () => keymap.dispatch("model.list") },
+        action: { label: t("Switch model"), run: () => keymap.dispatch("model.list") },
       })
       return
     }
@@ -296,7 +306,7 @@ export function useUsageAlerts(sessionID: () => string) {
       title: `Running low on ${model.name}`,
       message: `${formatDollars(usage.left)} left · resets ${formatReset(usage.resetsAt)}`,
       variant: "warning",
-      action: { label: "View usage", run: () => keymap.dispatch("usage.show") },
+      action: { label: t("View usage"), run: () => keymap.dispatch("usage.show") },
     })
   })
 }
@@ -327,7 +337,7 @@ export function useLimitNotice(message: () => SessionMessageAssistant) {
       return { title: `${name} usage limit reached`, body: `${resets}Switch model with`, key: shortcut() ?? "/models" }
     if (error.type === "provider.budget-limit")
       return {
-        title: "Usage limit reached",
+        title: t("Usage limit reached"),
         body: `${resets}Paid models are paused. Switch to a free model with`,
         key: shortcut() ?? "/models",
       }
@@ -351,7 +361,7 @@ function goNotice(error: NonNullable<SessionMessageAssistant["error"]>, resets: 
   // Console's free limit says the workspace has Go while this client is still on a free model: the fix is to pick a
   // Go model, not a step in Console's metadata.
   if (error.type === "provider.go-active")
-    return { title: "Free usage limit reached", body: "Switch to an OpenCode Go model with" }
+    return { title: t("Free usage limit reached"), body: "Switch to an OpenCode Go model with" }
   // Any provider can answer 402 with a body, so only OpenCode Console's own gets Go's wording.
   const funding = error.status === 402 && fromConsole
   if (!funding && error.type !== "provider.go-limit" && error.type !== "provider.go-access") return
@@ -432,7 +442,7 @@ export function UsageLimitNotice(props: {
           {(key) => (
             <>
               {" "}
-              <span style={{ fg: theme.text.base }}>{key()}</span> to continue.
+              <span style={{ fg: theme.text.base }}>{key()}</span> {t("to continue.")}
             </>
           )}
         </Show>

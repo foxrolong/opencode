@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { createMemo, createSignal } from "solid-js"
 import { Keymap } from "../context/keymap"
@@ -30,8 +31,8 @@ export function DialogImagePreview(props: { images: readonly ImagePreviewItem[];
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "left", title: "Previous image", group: "Dialog", run: () => move(-1) },
-      { bind: "right", title: "Next image", group: "Dialog", run: () => move(1) },
+      { bind: "left", title: t("Previous image"), group: t("Dialog"), run: () => move(-1) },
+      { bind: "right", title: t("Next image"), group: t("Dialog"), run: () => move(1) },
     ],
   }))
 
@@ -44,15 +45,15 @@ export function DialogImagePreview(props: { images: readonly ImagePreviewItem[];
           primary:
             props.images.length > 1
               ? [
-                  { title: "previous", key: "←", onTrigger: () => move(-1) },
-                  { title: "next", key: "→", onTrigger: () => move(1) },
+                  { title: t("previous"), key: "←", onTrigger: () => move(-1) },
+                  { title: t("next"), key: "→", onTrigger: () => move(1) },
                 ]
               : [],
         },
         get children() {
           return (
             <text fg={media.failed() ? theme.text.feedback.error.base : theme.text.muted} wrapMode="none" truncate>
-              {media.failed() ? "No preview" : (current().mention?.text ?? `Image ${index() + 1}`)}
+              {media.failed() ? t("No preview") : (current().mention?.text ?? `Image ${index() + 1}`)}
             </text>
           )
         },
@@ -63,7 +64,7 @@ export function DialogImagePreview(props: { images: readonly ImagePreviewItem[];
             {props.images.length > 1 ? "← previous" : ""}
           </text>
           <text fg={media.failed() ? theme.text.feedback.error.base : theme.text.muted} wrapMode="none" truncate>
-            {media.failed() ? "No preview" : (current().mention?.text ?? `Image ${index() + 1}`)}
+            {media.failed() ? t("No preview") : (current().mention?.text ?? `Image ${index() + 1}`)}
           </text>
           <text fg={theme.text.muted} onMouseUp={() => move(1)}>
             {props.images.length > 1 ? "next →" : ""}

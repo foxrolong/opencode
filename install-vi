@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# OpenCode tiếng Việt · macOS Apple Silicon
+set -euo pipefail
+
+main() {
+    local version='v2.7.0-vi.1'
+    local asset='opencode-vi-darwin-arm64.zip'
+    local expected='0e64937d8a0ae4093b86203628bc5c7625935e3739f6f77208de830c8993a73f'
+    local source="https://github.com/foxrolong/opencode/releases/download/$version/$asset"
+    local archive checksum installer
+
+    if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+        printf '%s\n' 'Cài OpenCode tiếng Việt cho Mac dùng chip Apple dòng M.' \
+            '  ./install-vi' "  ./install-vi --zip $asset"
+        return
+    fi
+    if [[ $# != 0 && ( $# != 2 || $1 != --zip ) ]]; then
+        echo 'Hãy chạy ./install-vi --help để xem cách dùng.' >&2
+        return 2
+    fi
+    if [[ $(uname -s) != Darwin || $(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null) != 1 ]]; then
+        echo 'Bản này dành cho macOS trên chip Apple dòng M.' >&2
+        return 1
+    fi
+    if [[ $EUID == 0 ]]; then
+        echo 'Hãy chạy bằng tài khoản của bạn và bỏ sudo.' >&2
+        return 1
+    fi
+
+    work=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/opencode-vi.XXXXXXXX")
+    trap '/bin/rm -rf -- "$work"' EXIT
+    if [[ $# == 2 ]]; then
+        /bin/cp "$2" "$work/$asset"
+    else
+        echo "Đang tải OpenCode tiếng Việt $version từ GitHub…"
+        if ! curl -fLsS --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 15 \
+            -o "$work/$asset" "$source"; then
+            echo "Không tải được bộ cài. Hãy kiểm tra kết nối và đường dẫn $source" >&2
+            return 1
+        fi
+    fi
+
+    archive="$work/$asset"
+    checksum=$(/usr/bin/shasum -a 256 < "$archive")
+    if [[ ${checksum%% *} != "$expected" ]]; then
+        echo 'Tệp ZIP không khớp với bản phát hành. Đã dừng trước khi cài.' >&2
+        return 1
+    fi
+    /usr/bin/ditto -x -k "$archive" "$work"
+    installer="$work/OpenCode-Viet-Mac/Cai-OpenCode.command"
+    # When piped into Bash, read confirmations from the terminal, never the script stream.
+    if [[ -t 0 ]]; then
+        "$installer"
+    elif [[ -t 1 ]] && ( : </dev/tty ) 2>/dev/null; then
+        "$installer" </dev/tty
+    else
+        "$installer" </dev/null
+    fi
+}
+
+main "$@"

@@ -1,3 +1,4 @@
+import { searchKey, t } from "../i18n"
 import { CliRenderEvents, InputRenderable, RGBA, ScrollBoxRenderable, TextAttributes } from "@opentui/core"
 import { Keymap, type KeymapCommand } from "../context/keymap"
 import { useTheme } from "../context/theme"
@@ -224,7 +225,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
   const filtered = createMemo(() => {
     if (props.search) return props.search(store.filter).filter((x) => x.disabled !== true)
     if (props.skipFilter || props.renderFilter === false) return props.options.filter((x) => x.disabled !== true)
-    const needle = store.filter.toLowerCase()
+    const needle = searchKey(store.filter.toLowerCase())
     const options = pipe(
       props.options,
       filter((x) => x.disabled !== true),
@@ -235,7 +236,11 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     // users typically search by the item name, and not its category.
     const result = fuzzysort
       .go(needle, options, {
-        keys: ["title", "category", "searchText"],
+        keys: [
+          (item) => searchKey(item.title),
+          (item) => searchKey(item.category ?? ""),
+          (item) => searchKey(item.searchText ?? ""),
+        ],
         scoreFn: (r) => r[0].score * 2 + r[1].score + r[2].score,
         threshold: props.filterThreshold,
       })
@@ -541,40 +546,40 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
       commands: [
         {
           id: "dialog.select.prev",
-          title: "Previous item",
-          group: "Dialog",
+          title: t("Previous item"),
+          group: t("Dialog"),
           run() {
             move(-1)
           },
         },
         {
           id: "dialog.select.next",
-          title: "Next item",
-          group: "Dialog",
+          title: t("Next item"),
+          group: t("Dialog"),
           run() {
             move(1)
           },
         },
         {
           id: "dialog.select.page_up",
-          title: "Page up",
-          group: "Dialog",
+          title: t("Page up"),
+          group: t("Dialog"),
           run() {
             move(-10)
           },
         },
         {
           id: "dialog.select.page_down",
-          title: "Page down",
-          group: "Dialog",
+          title: t("Page down"),
+          group: t("Dialog"),
           run() {
             move(10)
           },
         },
         {
           id: "dialog.select.home",
-          title: "First item",
-          group: "Dialog",
+          title: t("First item"),
+          group: t("Dialog"),
           run() {
             if (props.locked) return
             moveTo(0)
@@ -582,8 +587,8 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
         },
         {
           id: "dialog.select.end",
-          title: "Last item",
-          group: "Dialog",
+          title: t("Last item"),
+          group: t("Dialog"),
           run() {
             if (props.locked) return
             moveTo(flat().length - 1)
@@ -591,15 +596,15 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
         },
         {
           id: "dialog.select.submit",
-          title: "Select item",
-          group: "Dialog",
+          title: t("Select item"),
+          group: t("Dialog"),
           run: submit,
         },
         ...visible.map((item) => ({
           id: item.command,
           // Resolved without a selection so moving through the list does not rebuild the layer.
           title: typeof item.title === "function" ? item.title(undefined) : item.title,
-          group: "Dialog",
+          group: t("Dialog"),
           bind: item.bind,
           run: () => trigger(item),
         })),
@@ -608,8 +613,8 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
           ? [
               {
                 bind: "escape",
-                title: "Back",
-                group: "Dialog",
+                title: t("Back"),
+                group: t("Dialog"),
                 run: () => {
                   if (renderer.getSelection()) {
                     renderer.clearSelection()
@@ -624,14 +629,14 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
           ? [
               {
                 bind: "alt+up",
-                title: "Previous section",
-                group: "Dialog",
+                title: t("Previous section"),
+                group: t("Dialog"),
                 run: () => moveSection(-1),
               },
               {
                 bind: "alt+down",
-                title: "Next section",
-                group: "Dialog",
+                title: t("Next section"),
+                group: t("Dialog"),
                 run: () => moveSection(1),
               },
             ]
@@ -740,7 +745,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
           r.focus()
         }, 1)
       }}
-      placeholder={(searchInTitle() ? props.titlePlaceholder : undefined) ?? props.placeholder ?? "Search"}
+      placeholder={(searchInTitle() ? props.titlePlaceholder : undefined) ?? props.placeholder ?? t("Search")}
       placeholderColor={theme.text.muted}
     />
   )
@@ -810,14 +815,14 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
               fallback={
                 props.emptyView ?? (
                   <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
-                    <text fg={theme.text.muted}>No items available</text>
+                    <text fg={theme.text.muted}>{t("No items available")}</text>
                   </box>
                 )
               }
             >
               {props.noMatchView ?? (
                 <box paddingLeft={DIALOG_LIST_INSET} paddingRight={DIALOG_LIST_INSET}>
-                  <text fg={theme.text.muted}>No results found</text>
+                  <text fg={theme.text.muted}>{t("No results found")}</text>
                 </box>
               )}
             </Show>

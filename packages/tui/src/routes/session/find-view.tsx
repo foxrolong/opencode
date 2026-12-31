@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import {
   CodeRenderable,
   StyledText,
@@ -51,9 +52,9 @@ export function FindBar(props: {
   Keymap.createLayer(() => ({
     mode: FIND_MODE,
     commands: [
-      { bind: "return,down", title: "Next match", group: "Find", run: () => props.onMove(1) },
-      { bind: "shift+return,up", title: "Previous match", group: "Find", run: () => props.onMove(-1) },
-      { bind: "escape", title: "Close find", group: "Find", run: props.onClose },
+      { bind: "return,down", title: t("Next match"), group: t("Find"), run: () => props.onMove(1) },
+      { bind: "shift+return,up", title: t("Previous match"), group: t("Find"), run: () => props.onMove(-1) },
+      { bind: "escape", title: t("Close find"), group: t("Find"), run: props.onClose },
     ],
   }))
 
@@ -88,7 +89,7 @@ export function FindBar(props: {
             ref={input}
             width="100%"
             onInput={props.onInput}
-            placeholder="Find in session..."
+            placeholder={t("Find in session...")}
             placeholderColor={theme.text.muted}
             backgroundColor="transparent"
             focusedBackgroundColor="transparent"
@@ -99,11 +100,11 @@ export function FindBar(props: {
           />
           <box flexDirection="row" flexShrink={0} paddingTop={1}>
             <text fg={theme.text.base} wrapMode="none">
-              Find
+              {t("Find")}
               <Show when={props.query}>
                 <span style={{ fg: theme.text.muted }}>
                   {" · "}
-                  {props.count ? `${props.index + 1} of ${props.count}` : "No matches"}
+                  {props.count ? `${props.index + 1} of ${props.count}` : t("No matches")}
                 </span>
               </Show>
             </text>
@@ -127,14 +128,14 @@ export function FindBar(props: {
       <box width="100%" height={1} flexDirection="row" justifyContent="flex-end" gap={2}>
         <Show when={dimensions().width >= 50}>
           <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
-            enter <span style={{ fg: theme.text.muted }}>next</span>
+            enter <span style={{ fg: theme.text.muted }}>{t("next")}</span>
           </text>
           <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
-            shift+enter <span style={{ fg: theme.text.muted }}>previous</span>
+            shift+enter <span style={{ fg: theme.text.muted }}>{t("previous")}</span>
           </text>
         </Show>
         <text fg={theme.text.base} wrapMode="none" flexShrink={0}>
-          esc <span style={{ fg: theme.text.muted }}>close</span>
+          esc <span style={{ fg: theme.text.muted }}>{t("close")}</span>
         </text>
       </box>
     </box>

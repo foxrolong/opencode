@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { useRenderer } from "@opentui/solid"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import {
@@ -457,8 +458,8 @@ function init() {
     commands: [
       {
         bind: "escape",
-        title: "Close dialog",
-        group: "Dialog",
+        title: t("Close dialog"),
+        group: t("Dialog"),
         run: () => {
           if (renderer.getSelection()) {
             renderer.clearSelection()
@@ -472,8 +473,8 @@ function init() {
       },
       {
         bind: "ctrl+c",
-        title: "Close dialog",
-        group: "Dialog",
+        title: t("Close dialog"),
+        group: t("Dialog"),
         run: () => {
           if (renderer.getSelection()) {
             renderer.clearSelection()
@@ -596,12 +597,7 @@ export function DialogProvider(props: ParentProps) {
         }
       >
         <Show when={value.stack.length}>
-          <Dialog
-            onClose={() => value.clear()}
-            size={value.size}
-            centered={value.centered}
-            fit={value.fit}
-          >
+          <Dialog onClose={() => value.clear()} size={value.size} centered={value.centered} fit={value.fit}>
             {/* Render each entry once: inserting the element function directly would re-run it, remounting
                 the dialog with fresh state, whenever a signal it reads at its root (e.g. a top-level <Show>) changes. */}
             <Show when={value.stack.at(-1)} keyed>

@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { CliRenderEvents, TextAttributes, type Renderable } from "@opentui/core"
 import { TimeToFirstDraw, useRenderer } from "@opentui/solid"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
@@ -148,11 +149,7 @@ export function DevToolsBar() {
     const routeData = route.data
     const sessionID = routeData.type === "session" ? routeData.sessionID : undefined
     const info = sessionID ? data.session.get(sessionID) : undefined
-    const sessionLocation =
-      info?.location ??
-      (location.current
-        ? { directory: location.current.directory }
-        : undefined)
+    const sessionLocation = info?.location ?? (location.current ? { directory: location.current.directory } : undefined)
     const details = server()
     const backend = {
       connected: connected(),
@@ -267,12 +264,12 @@ export function DevToolsBar() {
           }
         >
           {" "}
-          Server
+          {t("Server")}
         </text>
         <Show when={panel() === "server"}>
           <PanelBox>
-            <PanelTitle>Server</PanelTitle>
-            <Row label="Status" value={connected() ? "Connected" : client.connection.status()} />
+            <PanelTitle>{t("Server")}</PanelTitle>
+            <Row label={t("Status")} value={connected() ? t("Connected") : client.connection.status()} />
             <Show when={client.connection.attempt() > 0}>
               <Row label="Reconnect" value={String(client.connection.attempt())} />
             </Show>
@@ -280,7 +277,7 @@ export function DevToolsBar() {
             <Show when={server()}>
               {(value) => (
                 <>
-                  <Row label="Version" value={value().health.version} />
+                  <Row label={t("Version")} value={value().health.version} />
                   <Row label="PID" value={String(value().health.pid)} />
                   <Row label="Address" value={value().address} />
                 </>
@@ -319,7 +316,7 @@ export function DevToolsBar() {
         <Show when={panel() === "ui"}>
           <PanelBox>
             <PanelTitle>UI</PanelTitle>
-            <Row label="Status" value={runtime()} />
+            <Row label={t("Status")} value={runtime()} />
             <ProcessStat
               label="Loop"
               values={frontendSamples().map((sample) => sample.delay)}
@@ -340,12 +337,12 @@ export function DevToolsBar() {
         </Show>
       </BarItem>
       <BarItem active={panel() === "theme"} onClick={() => toggle("theme")}>
-        <text fg={panel() === "theme" ? theme.text.action.primary.focused : theme.text.muted}>Theme</text>
+        <text fg={panel() === "theme" ? theme.text.action.primary.focused : theme.text.muted}>{t("Theme")}</text>
         <Show when={panel() === "theme"}>
           <PanelBox>
-            <PanelTitle>Theme</PanelTitle>
+            <PanelTitle>{t("Theme")}</PanelTitle>
             <Row label="Name" value={themes.selected} />
-            <Row label="Mode" value={mode()} />
+            <Row label={t("Mode")} value={mode()} />
             <For each={themePerformance()}>{(entry) => <Row label={entry.key} value={String(entry.value)} />}</For>
             <Show when={canSwitchMode()}>
               <Action onClick={() => setMode(nextMode())} hoverBackground>
@@ -356,10 +353,10 @@ export function DevToolsBar() {
         </Show>
       </BarItem>
       <BarItem active={panel() === "tools"} onClick={() => toggle("tools")}>
-        <text fg={panel() === "tools" ? theme.text.action.primary.focused : theme.text.muted}>Tools</text>
+        <text fg={panel() === "tools" ? theme.text.action.primary.focused : theme.text.muted}>{t("Tools")}</text>
         <Show when={panel() === "tools"}>
           <PanelBox>
-            <PanelTitle>Tools</PanelTitle>
+            <PanelTitle>{t("Tools")}</PanelTitle>
             <Action onClick={() => void dump()} disabled={dumping()} hoverBackground>
               {dumping() ? "Writing debug snapshot…" : "Write debug snapshot"}
             </Action>
@@ -434,7 +431,7 @@ export function DevToolsBar() {
           dialog.replace(() => <DialogExperiments />)
         }}
       >
-        <text fg={theme.text.muted}>Experiments</text>
+        <text fg={theme.text.muted}>{t("Experiments")}</text>
       </BarItem>
       <box flexGrow={1} minWidth={0}>
         <TimeToFirstDraw visible={timing()} width="100%" fg={theme.text.muted} label="Time to first draw" />
@@ -525,9 +522,7 @@ function Action(props: ParentProps<{ onClick: () => void; disabled?: boolean; ho
   const [hovered, setHovered] = createSignal(false)
   return (
     <box
-      backgroundColor={
-        props.hoverBackground && hovered() && !props.disabled ? theme.background.raised.high : undefined
-      }
+      backgroundColor={props.hoverBackground && hovered() && !props.disabled ? theme.background.raised.high : undefined}
       onMouseOver={() => setHovered(true)}
       onMouseOut={() => setHovered(false)}
       onMouseUp={(event) => {

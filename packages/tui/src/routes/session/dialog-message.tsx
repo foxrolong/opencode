@@ -1,3 +1,4 @@
+import { t } from "../../i18n"
 import { createMemo } from "solid-js"
 import { useRenderer } from "@opentui/solid"
 import type { DialogContext } from "../../ui/dialog"
@@ -40,24 +41,24 @@ export function DialogMessage(props: { messageID: string; sessionID: string }) {
 
   return (
     <DialogSelect
-      title="Message Actions"
+      title={t("Message Actions")}
       searchInTitle
-      titlePlaceholder="Search actions"
+      titlePlaceholder={t("Search actions")}
       options={[
         {
-          title: "Jump to",
+          title: t("Jump to"),
           value: "message.jump",
-          description: "view message in session",
+          description: t("view message in session"),
           onSelect: (dialog) => dialog.clear(),
         },
         {
-          title: "Revert",
+          title: t("Revert"),
           value: "session.revert",
-          description: "undo messages and file changes",
+          description: t("undo messages and file changes"),
           onSelect: (dialog) => revert(dialog),
         },
         {
-          title: "Revert (keep files)",
+          title: t("Revert (keep files)"),
           value: "session.revert.keep-files",
           description: pendingFiles() ? "file revert pending" : "undo messages only",
           onSelect: (dialog) => {
@@ -65,14 +66,14 @@ export function DialogMessage(props: { messageID: string; sessionID: string }) {
             dialog.clear()
             toast.show({
               variant: "warning",
-              message: "Replacing the pending revert would restore files. Send a message or run /redo first.",
+              message: t("Replacing the pending revert would restore files. Send a message or run /redo first."),
             })
           },
         },
         {
-          title: "Copy",
+          title: t("Copy"),
           value: "message.copy",
-          description: "message text to clipboard",
+          description: t("message text to clipboard"),
           onSelect: async (dialog) => {
             const value = message()
             if (!value) return
@@ -96,9 +97,9 @@ export function DialogMessage(props: { messageID: string; sessionID: string }) {
           },
         },
         {
-          title: "Fork",
+          title: t("Fork"),
           value: "session.fork",
-          description: "create a new session",
+          description: t("create a new session"),
           onSelect: (dialog) => {
             const value = message()
             if (!value || value.type !== "user") return

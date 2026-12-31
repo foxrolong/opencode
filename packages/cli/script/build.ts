@@ -335,6 +335,7 @@ export default loadBinding
     define: {
       OPENCODE_VERSION: `'${Script.version}'`,
       OPENCODE_CLI_NAME: "'opencode'",
+      OPENCODE_DEFAULT_LANG: JSON.stringify(process.env.OPENCODE_DEFAULT_LANG ?? ""),
       OPENCODE_CHANNEL: `'${Script.channel}'`,
       OPENCODE_ARTIFACT: `'cli'`,
       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),

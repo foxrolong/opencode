@@ -1,3 +1,4 @@
+import { t } from "../../../i18n"
 import { createMemo, For, Show, createEffect, onMount, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
 import { TextAttributes, ScrollBoxRenderable } from "@opentui/core"
@@ -124,12 +125,12 @@ export function SubagentsTab(props: { sessionID: string }) {
   onMount(() => {
     const cleanup = composer.register({
       id: "subagents",
-      label: "Subagents",
+      label: t("Subagents"),
       hints: () => {
         const entry = selectedEntry()
         return [
           ...(entry && (entry.status === "running" || entry.jobs.length > 0)
-            ? [{ label: "interrupt", shortcut: shortcuts.get("composer.subagent.interrupt") ?? "" }]
+            ? [{ label: t("interrupt"), shortcut: shortcuts.get("composer.subagent.interrupt") ?? "" }]
             : []),
           {
             label: `show ${filter.active ? "inactive" : "active"}`,
@@ -148,8 +149,8 @@ export function SubagentsTab(props: { sessionID: string }) {
     commands: [
       {
         id: "composer.subagent.up",
-        title: "Previous subagent",
-        group: "Composer",
+        title: t("Previous subagent"),
+        group: t("Composer"),
         run() {
           if (store.selected === 0) {
             composer.close()
@@ -160,8 +161,8 @@ export function SubagentsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.subagent.down",
-        title: "Next subagent",
-        group: "Composer",
+        title: t("Next subagent"),
+        group: t("Composer"),
         run() {
           const list = entries()
           if (list.length === 0) return
@@ -170,8 +171,8 @@ export function SubagentsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.subagent.select",
-        title: "Navigate to subagent",
-        group: "Composer",
+        title: t("Navigate to subagent"),
+        group: t("Composer"),
         run() {
           const entry = entries()[store.selected]
           if (entry) navigate({ type: "session", sessionID: entry.sessionID })
@@ -179,8 +180,8 @@ export function SubagentsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.subagent.toggle-activity",
-        title: "Toggle active subagents",
-        group: "Composer",
+        title: t("Toggle active subagents"),
+        group: t("Composer"),
         bind: "ctrl+a",
         run() {
           updateFilter((draft) => (draft.active = !draft.active))
@@ -190,8 +191,8 @@ export function SubagentsTab(props: { sessionID: string }) {
       },
       {
         id: "composer.subagent.interrupt",
-        title: "Interrupt subagent",
-        group: "Composer",
+        title: t("Interrupt subagent"),
+        group: t("Composer"),
         run() {
           const entry = selectedEntry()
           if (!entry) return
@@ -207,7 +208,12 @@ export function SubagentsTab(props: { sessionID: string }) {
       <scrollbox scrollbarOptions={{ visible: false }} maxHeight={5} ref={(r: ScrollBoxRenderable) => (scroll = r)}>
         <Show
           when={entries().length > 0}
-          fallback={<text fg={theme.text.muted}> No {filter.active ? "active" : "inactive"} subagents</text>}
+          fallback={
+            <text fg={theme.text.muted}>
+              {" "}
+              {t("No")} {filter.active ? "active" : "inactive"} {t("subagents")}
+            </text>
+          }
         >
           <For each={entries()}>
             {(entry, index) => {

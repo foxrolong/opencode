@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { useKeyboard } from "@opentui/solid"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import type { VcsFileStatus } from "@opencode/client"
@@ -64,7 +65,7 @@ export function DialogWorkspaceFileChanges(props: {
     dialog.clear()
   }
 
-  const confirmAction = () => props.confirm ?? { title: "confirm", key: "enter" }
+  const confirmAction = () => props.confirm ?? { title: t("confirm"), key: "enter" }
 
   useKeyboard((evt) => {
     // Escape needs no handling here: the dialog closes on escape, which resolves as a cancel.
@@ -98,11 +99,11 @@ export function DialogWorkspaceFileChanges(props: {
 
   return (
     <DialogLayout
-      header={<DialogHeader title={props.title ?? "File Changes Found"} />}
+      header={<DialogHeader title={props.title ?? t("File Changes Found")} />}
       footer={{
         actions: {
           primary: [
-            { title: "cancel", key: "esc", onTrigger: () => choose("no") },
+            { title: t("cancel"), key: "esc", onTrigger: () => choose("no") },
             { title: confirmAction().title, key: confirmAction().key, onTrigger: () => choose("yes") },
           ],
         },
@@ -121,7 +122,7 @@ export function DialogWorkspaceFileChanges(props: {
                   dialog.clear()
                 }}
               >
-                <text fg={item === store.active ? theme.text.action.primary.focused : theme.text.muted}>{item}</text>
+                <text fg={item === store.active ? theme.text.action.primary.focused : theme.text.muted}>{t(item)}</text>
               </box>
             )}
           </For>
@@ -130,7 +131,7 @@ export function DialogWorkspaceFileChanges(props: {
     >
       <box gap={1}>
         <text fg={theme.text.muted} wrapMode="word">
-          {props.message ?? "Do you want to move these changes with the session?"}
+          {props.message ?? t("Do you want to move these changes with the session?")}
         </text>
         <DialogBleed>
           <scrollbox

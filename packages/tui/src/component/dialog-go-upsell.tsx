@@ -1,3 +1,4 @@
+import { t } from "../i18n"
 import { RGBA, TextAttributes, type Renderable } from "@opentui/core"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import type { FormAnswer, IntegrationOauthConnectOutput, IntegrationOAuthMethod } from "@opencode/client"
@@ -101,13 +102,13 @@ export function DialogGoUpsell(props: {
   Keymap.createLayer(() => ({
     mode: "modal",
     commands: [
-      { bind: "return", title: "Confirm Go option", group: "Dialog", run: () => run(selected()) },
-      { bind: "left", title: "Previous Go option", group: "Dialog", run: () => step(-1) },
-      { bind: "up", title: "Previous Go option", group: "Dialog", run: () => step(-1) },
-      { bind: "shift+tab", title: "Previous Go option", group: "Dialog", run: () => step(-1) },
-      { bind: "right", title: "Next Go option", group: "Dialog", run: () => step(1) },
-      { bind: "down", title: "Next Go option", group: "Dialog", run: () => step(1) },
-      { bind: "tab", title: "Next Go option", group: "Dialog", run: () => step(1) },
+      { bind: "return", title: t("Confirm Go option"), group: t("Dialog"), run: () => run(selected()) },
+      { bind: "left", title: t("Previous Go option"), group: t("Dialog"), run: () => step(-1) },
+      { bind: "up", title: t("Previous Go option"), group: t("Dialog"), run: () => step(-1) },
+      { bind: "shift+tab", title: t("Previous Go option"), group: t("Dialog"), run: () => step(-1) },
+      { bind: "right", title: t("Next Go option"), group: t("Dialog"), run: () => step(1) },
+      { bind: "down", title: t("Next Go option"), group: t("Dialog"), run: () => step(1) },
+      { bind: "tab", title: t("Next Go option"), group: t("Dialog"), run: () => step(1) },
     ],
   }))
 
@@ -167,7 +168,7 @@ export function DialogGoUpsell(props: {
       >
         <box flexDirection="row" justifyContent="space-between" flexShrink={0}>
           <text attributes={TextAttributes.BOLD} fg={theme.text.base} bg={textBg()}>
-            Free limit reached
+            {t("Free limit reached")}
           </text>
           <text fg={theme.text.muted} bg={textBg()} onMouseUp={() => dialog.clear()}>
             esc
@@ -178,10 +179,10 @@ export function DialogGoUpsell(props: {
           fallback={
             <scrollbox maxHeight={bodyMaxHeight()} flexShrink={1}>
               <text fg={theme.text.muted} bg={textBg()} wrapMode="word">
-                You've used today's free messages.
+                {t("You've used today's free messages.")}
               </text>
               <text fg={theme.text.muted} bg={textBg()} wrapMode="word">
-                OpenCode Go gives you reliable access to the best open-source models for $10/month.
+                {t("OpenCode Go gives you reliable access to the best open-source models for $10/month.")}
               </text>
               <Link href={GO_UPSELL_URL} fg={primary()} bg={textBg()} wrapMode="none">
                 {GO_URL}
@@ -191,10 +192,10 @@ export function DialogGoUpsell(props: {
         >
           <box>
             <text fg={theme.text.muted} bg={textBg()} wrapMode="word">
-              You've used today's free messages.
+              {t("You've used today's free messages.")}
             </text>
             <text fg={theme.text.muted} bg={textBg()} wrapMode="word">
-              OpenCode Go gives you reliable access to the best open-source models for $10/month.
+              {t("OpenCode Go gives you reliable access to the best open-source models for $10/month.")}
             </text>
           </box>
           <box ref={setAnchor} height={7} paddingBottom={1} alignItems="center" justifyContent="flex-end">
@@ -541,7 +542,7 @@ export function DialogGoUpsellConnect(props: {
     if (!current) return
     Open.openUrl(current.url).catch(() =>
       toast.show({
-        message: "Could not open the browser. Open the link above manually.",
+        message: t("Could not open the browser. Open the link above manually."),
         variant: "warning",
       }),
     )
@@ -553,7 +554,7 @@ export function DialogGoUpsellConnect(props: {
     const value = code() ?? current.url
     clipboard
       .write(value)
-      .then(() => toast.show({ message: "Copied to clipboard", variant: "info" }))
+      .then(() => toast.show({ message: t("Copied to clipboard"), variant: "info" }))
       .catch(toast.error)
   }
 
@@ -602,8 +603,8 @@ export function DialogGoUpsellConnect(props: {
     mode: "modal",
     enabled: () => phase() === "auth" && Boolean(attempt()),
     commands: [
-      { bind: "return", title: "Open authorization URL", group: "Dialog", run: openAuth },
-      { bind: "c", title: "Copy authorization details", group: "Dialog", run: copyAuth },
+      { bind: "return", title: t("Open authorization URL"), group: t("Dialog"), run: openAuth },
+      { bind: "c", title: t("Copy authorization details"), group: t("Dialog"), run: copyAuth },
     ],
   }))
 
@@ -611,21 +612,21 @@ export function DialogGoUpsellConnect(props: {
     mode: "modal",
     enabled: () => phase() === "waiting",
     commands: [
-      { bind: "return", title: subscribed() ? "Browse models" : "Open OpenCode Go", group: "Dialog", run: open },
-      { bind: "r", title: "Check Go subscription", group: "Dialog", run: checkAgain },
+      { bind: "return", title: subscribed() ? "Browse models" : "Open OpenCode Go", group: t("Dialog"), run: open },
+      { bind: "r", title: t("Check Go subscription"), group: t("Dialog"), run: checkAgain },
     ],
   }))
 
   Keymap.createLayer(() => ({
     mode: "modal",
     enabled: () => phase() === "error",
-    commands: [{ bind: "r", title: "Retry connecting", group: "Dialog", run: retry }],
+    commands: [{ bind: "r", title: t("Retry connecting"), group: t("Dialog"), run: retry }],
   }))
 
   const title = () => {
     if (phase() === "waiting") return subscribed() ? "OpenCode Go is active" : "Waiting for OpenCode Go"
     if (phase() === "error") return method()?.label ?? "Connect OpenCode Console"
-    return method()?.label ?? "Connect an integration"
+    return method()?.label ?? t("Connect an integration")
   }
 
   const status = () => {
@@ -640,20 +641,20 @@ export function DialogGoUpsellConnect(props: {
     if (phase() === "auth" && attempt()) {
       return {
         primary: [
-          { title: code() ? "copy code" : "copy link", key: "c", onTrigger: copyAuth },
-          { title: "open link", key: "enter", onTrigger: openAuth },
+          { title: code() ? t("copy code") : t("copy link"), key: "c", onTrigger: copyAuth },
+          { title: t("open link"), key: "enter", onTrigger: openAuth },
         ],
       }
     }
     if (phase() === "waiting") {
       return {
-        secondary: [{ title: "check again", key: "r", onTrigger: checkAgain, disabled: checking() }],
-        primary: [{ title: subscribed() ? "browse models" : "open link", key: "enter", onTrigger: open }],
+        secondary: [{ title: t("check again"), key: "r", onTrigger: checkAgain, disabled: checking() }],
+        primary: [{ title: subscribed() ? "browse models" : t("open link"), key: "enter", onTrigger: open }],
       }
     }
     if (phase() === "error") {
       return {
-        primary: [{ title: "retry", key: "r", onTrigger: retry }],
+        primary: [{ title: t("retry"), key: "r", onTrigger: retry }],
       }
     }
     return {}
@@ -661,7 +662,7 @@ export function DialogGoUpsellConnect(props: {
 
   return (
     <DialogLayout header={<DialogHeader title={title()} />} footer={{ actions: footerActions() }}>
-      <Switch fallback={<text fg={theme.text.muted}>Starting authorization…</text>}>
+      <Switch fallback={<text fg={theme.text.muted}>{t("Starting authorization…")}</text>}>
         <Match when={phase() === "auth" && attempt()}>
           {(current) => (
             <box gap={1}>
@@ -669,7 +670,7 @@ export function DialogGoUpsellConnect(props: {
               <Show when={current().instructions}>
                 {(instructions) => <text fg={theme.text.muted}>{instructions()}</text>}
               </Show>
-              <text fg={theme.text.muted}>Waiting for authorization…</text>
+              <text fg={theme.text.muted}>{t("Waiting for authorization…")}</text>
             </box>
           )}
         </Match>
