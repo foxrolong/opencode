@@ -1,3 +1,4 @@
+import { vietnamese } from "@opencode/util/terminal-language"
 import { EOL } from "node:os"
 
 export const Style = {
@@ -21,7 +22,7 @@ export function empty() {
 
 export function error(message: string) {
   if (message.startsWith("Error: ")) message = message.slice("Error: ".length)
-  println(Style.TEXT_DANGER_BOLD + "Error: " + Style.TEXT_NORMAL + message)
+  println(Style.TEXT_DANGER_BOLD + (vietnamese ? "Lỗi: " : "Error: ") + Style.TEXT_NORMAL + message)
 }
 
 export * as UI from "./ui"

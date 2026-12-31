@@ -1,3 +1,4 @@
+import { vietnamese } from "@opencode/util/terminal-language"
 import { Service, type Endpoint } from "@opencode/client/effect/service"
 import { OpenCode, type SessionMessageAssistantTool } from "@opencode/client/promise"
 import { FSUtil } from "@opencode/util/fs-util"
@@ -57,9 +58,15 @@ export function runNonInteractive(input: RunCommandInput, signal: AbortSignal) {
 }
 
 async function run(input: RunCommandInput, signal: AbortSignal) {
-  if (input.fork && !input.continue && !input.session) fail("--fork requires --continue or --session")
+  const vi = vietnamese && input.format !== "json"
+  if (input.fork && !input.continue && !input.session)
+    fail(vi ? "--fork cần --continue hoặc --session" : "--fork requires --continue or --session")
   if (input.worktree !== undefined && (input.continue || input.session))
-    fail("--worktree starts a new session and cannot be combined with --continue or --session")
+    fail(
+      vi
+        ? "--worktree tạo phiên mới và không dùng cùng --continue hoặc --session"
+        : "--worktree starts a new session and cannot be combined with --continue or --session",
+    )
   const directory = process.cwd()
   const argument = input.message.join(" ") || undefined
   // With a message argument, stdin is extra context: a shell pipe is read in full, but the open, silent
@@ -71,7 +78,7 @@ async function run(input: RunCommandInput, signal: AbortSignal) {
       : await readStdin(signal)
   if (signal.aborted) return
   const message = mergeInput(argument, piped)
-  if (!message?.trim()) fail("You must provide a message")
+  if (!message?.trim()) fail(vi ? "Bạn cần nhập tin nhắn" : "You must provide a message")
   const files = await Promise.all(input.file.map((file) => prepareFile(file, directory)))
   if (signal.aborted) return
   return execute(input, { directory, message, files }, input.server.endpoint, signal)
