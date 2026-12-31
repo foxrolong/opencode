@@ -1,3 +1,5 @@
+import { vietnamese } from "@opencode/util/terminal-language"
+import { t } from "./i18n"
 import { AutocompletePrompt } from "@clack/core"
 import { S_BAR, S_BAR_END, S_RADIO_ACTIVE, S_RADIO_INACTIVE, symbol } from "@clack/prompts"
 import color from "picocolors"
@@ -19,12 +21,14 @@ export function matchesIntegration(search: string, choice: IntegrationChoice) {
 }
 
 export async function selectIntegration(choices: IntegrationChoice[], kind = "integration") {
+  const noun = vietnamese ? (kind === "MCP server" ? "máy chủ MCP" : "dịch vụ") : kind
+  const titleText = vietnamese ? `Chọn ${noun}` : `Select ${kind}`
   const result = await new AutocompletePrompt<IntegrationChoice>({
     options: choices,
     filter: matchesIntegration,
-    validate: (value) => (value ? undefined : `Select an ${kind}`),
+    validate: (value) => (value ? undefined : vietnamese ? titleText : `Select an ${kind}`),
     render() {
-      const title = `${color.gray(S_BAR)}\n${symbol(this.state)}  Select ${kind}`
+      const title = `${color.gray(S_BAR)}\n${symbol(this.state)}  ${titleText}`
       if (this.state === "submit") {
         const choice = choices.find((item) => item.value === this.value)
         return `${title}\n${color.gray(S_BAR)}  ${color.dim(choice?.label ?? "")}`
@@ -42,7 +46,10 @@ export async function selectIntegration(choices: IntegrationChoice[], kind = "in
       const visible = this.filteredOptions.slice(start, start + maxItems)
       const rows = visible.flatMap((choice, index) => [
         ...(index === 0 || visible[index - 1].category !== choice.category
-          ? [...(compact ? [] : [`${color.cyan(S_BAR)}  `]), `${color.cyan(S_BAR)}  ${color.bold(choice.category)}`]
+          ? [
+              ...(compact ? [] : [`${color.cyan(S_BAR)}  `]),
+              `${color.cyan(S_BAR)}  ${color.bold(choice.category === "MCP" ? "MCP" : t(choice.category))}`,
+            ]
           : []),
         `${color.cyan(S_BAR)}  ${start + index === this.cursor ? color.green(S_RADIO_ACTIVE) : color.dim(S_RADIO_INACTIVE)} ${
           start + index === this.cursor ? choice.label : color.dim(choice.label)
@@ -50,9 +57,9 @@ export async function selectIntegration(choices: IntegrationChoice[], kind = "in
       ])
       return [
         title,
-        `${color.cyan(S_BAR)}  ${color.dim("Search:")} ${this.isNavigating ? color.dim(this.userInput) : this.userInputWithCursor}`,
+        `${color.cyan(S_BAR)}  ${color.dim(t("Search:"))} ${this.isNavigating ? color.dim(this.userInput) : this.userInputWithCursor}`,
         ...(visible.length === 0 && this.userInput
-          ? [`${color.cyan(S_BAR)}  ${color.yellow(`No ${kind}s found`)}`]
+          ? [`${color.cyan(S_BAR)}  ${color.yellow(vietnamese ? `Không tìm thấy ${noun}` : `No ${kind}s found`)}`]
           : []),
         ...(this.state === "error" && visible.length > 0
           ? [`${color.yellow(S_BAR)}  ${color.yellow(this.error)}`]
@@ -62,8 +69,8 @@ export async function selectIntegration(choices: IntegrationChoice[], kind = "in
         ...(start + maxItems < this.filteredOptions.length ? [`${color.cyan(S_BAR)}  ${color.dim("…")}`] : []),
         `${color.cyan(S_BAR)}  ${color.dim(
           (process.stdout.columns ?? 80) < 50
-            ? "↑/↓ navigate • Enter select"
-            : "↑/↓ to select • Enter: confirm • Type: to search",
+            ? t("↑/↓ navigate • Enter select")
+            : t("↑/↓ to select • Enter: confirm • Type: to search"),
         )}`,
         color.cyan(S_BAR_END),
       ].join("\n")
