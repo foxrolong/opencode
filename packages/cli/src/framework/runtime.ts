@@ -1,5 +1,7 @@
 import { Effect, FileSystem, Scope } from "effect"
-import { Command } from "effect/cli"
+import { CliOutput, Command, TerminalCapabilities } from "effect/cli"
+import { vietnamese } from "@opencode/util/terminal-language"
+import { vietnameseFormatter } from "./vi"
 import { PrintLogs } from "../commands/commands"
 import { Spec } from "./spec"
 import { Global } from "@opencode/util/global"
@@ -67,12 +69,14 @@ export function handlers<const Root extends Spec.Any>(root: Root, handlers: Hand
   function add(node: Spec.Any, value: RuntimeHandlers) {
     if (typeof value === "function") {
       result.push({ spec: node.spec, load: value as () => Promise<{ default: RuntimeHandler }> })
-      for (const alias of node.aliases) result.push({ spec: alias.spec, load: value as () => Promise<{ default: RuntimeHandler }> })
+      for (const alias of node.aliases)
+        result.push({ spec: alias.spec, load: value as () => Promise<{ default: RuntimeHandler }> })
       return
     }
     if (value.$) {
       result.push({ spec: node.spec, load: value.$ as () => Promise<{ default: RuntimeHandler }> })
-      for (const alias of node.aliases) result.push({ spec: alias.spec, load: value.$ as () => Promise<{ default: RuntimeHandler }> })
+      for (const alias of node.aliases)
+        result.push({ spec: alias.spec, load: value.$ as () => Promise<{ default: RuntimeHandler }> })
     }
     for (const [name, child] of Object.entries(node.commands)) add(child, value[name] as RuntimeHandlers)
   }
@@ -82,11 +86,15 @@ export function handlers<const Root extends Spec.Any>(root: Root, handlers: Hand
 }
 
 export function run(commands: Spec.Any, handlers: ReadonlyArray<LazyHandler>, options: { readonly version: string }) {
-  return Command.run(provide(commands, handlers).pipe(Command.withGlobalFlags([PrintLogs])), options) as Effect.Effect<
-    void,
-    unknown,
-    Command.Environment
-  >
+  const program = Command.run(
+    provide(commands, handlers).pipe(Command.withGlobalFlags([PrintLogs])),
+    options,
+  ) as Effect.Effect<void, unknown, Command.Environment>
+  if (!vietnamese) return program
+  return Effect.gen(function* () {
+    const terminal = yield* TerminalCapabilities.TerminalCapabilities
+    return yield* program.pipe(Effect.provide(CliOutput.layer(vietnameseFormatter(terminal.canColor))))
+  })
 }
 
 function provide(node: Spec.Any, handlers: ReadonlyArray<LazyHandler>): ProvidedCommand {
