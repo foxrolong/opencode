@@ -1,3 +1,4 @@
+import { t } from "../../../ui/i18n"
 import { EOL } from "node:os"
 import { Effect } from "effect"
 import type { IntegrationInfo } from "@opencode/client"
@@ -43,12 +44,16 @@ export function formatConnections(integrations: IntegrationInfo[]) {
     const activeID = credentials.length > 1 ? credentials[0]?.id : undefined
     return integration.connections.map((connection) => {
       const details = [
-        ...(connection.type === "credential" && connection.id === activeID ? ["active"] : []),
+        ...(connection.type === "credential" && connection.id === activeID ? [t("active")] : []),
         ...(connection.status?.status === "needs_auth"
-          ? [connection.status.message ? `re-auth required: ${connection.status.message}` : "re-auth required"]
+          ? [
+              connection.status.message
+                ? `${t("re-auth required")}: ${connection.status.message}`
+                : t("re-auth required"),
+            ]
           : []),
       ]
-      const base = connection.type === "credential" ? "stored" : "environment"
+      const base = connection.type === "credential" ? t("stored") : t("environment")
       return {
         integration: integration.name,
         source: connection.type === "credential" ? connection.label : connection.name,
@@ -56,7 +61,7 @@ export function formatConnections(integrations: IntegrationInfo[]) {
       }
     })
   })
-  if (rows.length === 0) return "No authenticated integrations"
+  if (rows.length === 0) return t("No authenticated integrations")
   const width = Math.max(...rows.map((row) => row.integration.length)) + 2
   const sourceWidth = Math.max(28, ...rows.map((row) => row.source.length + 2))
   return rows.map((row) => row.integration.padEnd(width) + row.source.padEnd(sourceWidth) + row.type).join(EOL)

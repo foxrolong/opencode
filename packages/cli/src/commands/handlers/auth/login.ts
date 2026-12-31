@@ -1,3 +1,5 @@
+import { vietnamese } from "@opencode/util/terminal-language"
+import { t } from "../../../ui/i18n"
 import { intro, log, outro, select, spinner, text } from "@clack/prompts"
 import { Effect, Option } from "effect"
 import type { FormAnswer, IntegrationInfo, OpenCodeClient } from "@opencode/client"
@@ -56,8 +58,8 @@ const login = Effect.fn("cli.auth.login.run")(function* (input: {
   answer?: ReadonlyArray<string>
 }) {
   if (!input.target)
-    yield* requireInteractive("Pass an integration ID or name when running without an interactive terminal")
-  intro("Connect an integration")
+    yield* requireInteractive(t("Pass an integration ID or name when running without an interactive terminal"))
+  intro(t("Connect an integration"))
   const client = yield* createClient()
   const integration = yield* findIntegration(client, input.target)
   const methods = connectMethods(integration)
@@ -65,7 +67,7 @@ const login = Effect.fn("cli.auth.login.run")(function* (input: {
   const method = yield* chooseMethod(methods, input.method)
   const answer = yield* answerForm(method.type === "command" ? undefined : method.form, input.answer)
   yield* authenticate(client, integration, method, answer)
-  outro("Done")
+  outro(t("Done"))
 })
 
 const findIntegration = Effect.fn("cli.auth.login.integration")(function* (client: OpenCodeClient, target?: string) {
@@ -73,19 +75,19 @@ const findIntegration = Effect.fn("cli.auth.login.integration")(function* (clien
     const protocol = new URL(target).protocol
     if (protocol === "http:" || protocol === "https:") {
       const progress = spinner()
-      progress.start("Discovering authentication provider...")
+      progress.start(t("Discovering authentication provider..."))
       yield* request((signal) =>
         client.experimental.integration.wellknown.add({ url: target, location }, { signal }),
       ).pipe(
-        Effect.tap(() => Effect.sync(() => progress.stop("Authentication provider discovered"))),
-        Effect.tapCause(() => Effect.sync(() => progress.stop("Discovery failed", 1))),
+        Effect.tap(() => Effect.sync(() => progress.stop(t("Authentication provider discovered")))),
+        Effect.tapCause(() => Effect.sync(() => progress.stop(t("Discovery failed"), 1))),
       )
     }
   }
   const integrations = yield* loadIntegrations(client)
   if (target) return yield* resolveIntegration(integrations, target)
   const choices = loginChoices(integrations)
-  if (choices.length === 0) return yield* Effect.fail(new Error("No authentication integrations are available"))
+  if (choices.length === 0) return yield* Effect.fail(new Error(t("No authentication integrations are available")))
   const id = yield* prompt<string>(() => selectIntegration(choices))
   return yield* resolveIntegration(integrations, id)
 })
@@ -129,12 +131,12 @@ function integrationCategory(integration: IntegrationInfo): IntegrationChoice["c
 const chooseMethod = Effect.fn("cli.auth.login.method")(function* (methods: ConnectMethod[], target?: string) {
   if (target) return yield* resolveMethod(methods, target)
   if (methods.length === 1) return methods[0]
-  yield* requireInteractive("Pass --method when running without an interactive terminal")
+  yield* requireInteractive(t("Pass --method when running without an interactive terminal"))
   const id = yield* prompt<string>(() =>
     select({
-      message: "Select login method",
+      message: t("Select login method"),
       options: methods.map((method) => {
-        if (method.type === "key") return { value: "key", label: method.label ?? "API key" }
+        if (method.type === "key") return { value: "key", label: method.label ?? t("API key") }
         return { value: method.id, label: method.label }
       }),
     }),
@@ -161,13 +163,13 @@ const externalLogin = Effect.fn("cli.auth.login.external")(function* (
   answer?: FormAnswer,
 ) {
   const progress = spinner()
-  progress.start("Saving credential...")
+  progress.start(t("Saving credential..."))
   yield* request((signal) =>
     client.integration.connect.external(
       { integrationID: integration.id, methodID: method.id, answer, location },
       { signal },
     ),
-  ).pipe(Effect.tapCause(() => Effect.sync(() => progress.stop("Authentication failed", 1))))
+  ).pipe(Effect.tapCause(() => Effect.sync(() => progress.stop(t("Authentication failed"), 1))))
   progress.stop(yield* connectedMessage(client, integration))
 })
 
@@ -178,14 +180,18 @@ const keyLogin = Effect.fn("cli.auth.login.key")(function* (
   answer?: FormAnswer,
 ) {
   if (integration.id === "opencode") {
-    log.info("Create an API key at https://opencode.ai/console. For interactive use, choose OpenCode account instead.")
+    log.info(
+      t("Create an API key at https://opencode.ai/console. For interactive use, choose OpenCode account instead."),
+    )
   }
-  const key = yield* secret(method.label ?? `Enter your ${integration.name} API key`)
+  const key = yield* secret(
+    method.label ?? (vietnamese ? `Nhập khóa API của ${integration.name}` : `Enter your ${integration.name} API key`),
+  )
   const progress = spinner()
-  progress.start("Saving credential...")
+  progress.start(t("Saving credential..."))
   yield* request((signal) =>
     client.integration.connect.key({ integrationID: integration.id, key, answer, location }, { signal }),
-  ).pipe(Effect.tapCause(() => Effect.sync(() => progress.stop("Authentication failed", 1))))
+  ).pipe(Effect.tapCause(() => Effect.sync(() => progress.stop(t("Authentication failed"), 1))))
   progress.stop(yield* connectedMessage(client, integration))
 })
 
@@ -197,13 +203,13 @@ export const oauthLogin = Effect.fn("cli.auth.login.oauth")(function* (
   label?: string,
 ) {
   const progress = spinner()
-  progress.start("Starting authorization...")
+  progress.start(t("Starting authorization..."))
   const started = yield* request((signal) =>
     client.integration.oauth.connect(
       { integrationID: integration.id, methodID: method.id, answer, label, location },
       { signal },
     ),
-  ).pipe(Effect.tapCause(() => Effect.sync(() => progress.stop("Authentication failed", 1))))
+  ).pipe(Effect.tapCause(() => Effect.sync(() => progress.stop(t("Authentication failed"), 1))))
   const attempt = started.data
   yield* Effect.addFinalizer(() =>
     request(() =>
@@ -213,35 +219,35 @@ export const oauthLogin = Effect.fn("cli.auth.login.oauth")(function* (
       ),
     ).pipe(Effect.ignore),
   )
-  progress.stop("Authorization started")
+  progress.stop(t("Authorization started"))
   log.info(attempt.instructions)
   if (attempt.notice) log.info(attempt.notice)
   log.info(attempt.url)
   if (process.stdin.isTTY && process.stdout.isTTY) {
     const opened = yield* openUrl(attempt.url)
-    if (!opened) log.warn("Could not open your browser automatically. Open the URL above manually.")
+    if (!opened) log.warn(t("Could not open your browser automatically. Open the URL above manually."))
   }
 
   if (attempt.mode === "code") {
     yield* requireInteractive("This login requires an interactive terminal to enter the authorization code")
     const code = yield* prompt<string>(() =>
-      text({ message: "Paste the authorization code", validate: (value) => (!value ? "Required" : undefined) }),
+      text({ message: t("Paste the authorization code"), validate: (value) => (!value ? t("Required") : undefined) }),
     )
     const completing = spinner()
-    completing.start("Completing authorization...")
+    completing.start(t("Completing authorization..."))
     yield* request((signal) =>
       client.integration.oauth.complete(
         { integrationID: integration.id, attemptID: attempt.attemptID, code, location },
         { signal },
       ),
-    ).pipe(Effect.tapCause(() => Effect.sync(() => completing.stop("Authentication failed", 1))))
+    ).pipe(Effect.tapCause(() => Effect.sync(() => completing.stop(t("Authentication failed"), 1))))
     completing.stop(yield* connectedMessage(client, integration))
     return
   }
 
   // Clack's spinner captures Ctrl+C and exits the process directly, which would skip the finalizer that
   // cancels the attempt. Waits that can last minutes use plain log lines so Ctrl+C interrupts normally.
-  log.step("Waiting for authorization...")
+  log.step(t("Waiting for authorization..."))
   const wait = waitForOAuth(client, integration.id, attempt.attemptID)
   const status =
     attempt.paste && process.stdin.isTTY && process.stdout.isTTY
@@ -255,7 +261,7 @@ export const oauthLogin = Effect.fn("cli.auth.login.oauth")(function* (
     return
   }
   if (status.status === "failed") yield* Effect.fail(new Error(status.message))
-  yield* Effect.fail(new Error("Authorization expired"))
+  yield* Effect.fail(new Error(t("Authorization expired")))
 })
 
 const commandLogin = Effect.fn("cli.auth.login.command")(function* (
@@ -264,10 +270,10 @@ const commandLogin = Effect.fn("cli.auth.login.command")(function* (
   method: Extract<ConnectMethod, { type: "command" }>,
 ) {
   const progress = spinner()
-  progress.start("Starting authentication command...")
+  progress.start(t("Starting authentication command..."))
   const started = yield* request((signal) =>
     client.integration.command.connect({ integrationID: integration.id, methodID: method.id, location }, { signal }),
-  ).pipe(Effect.tapCause(() => Effect.sync(() => progress.stop("Authentication failed", 1))))
+  ).pipe(Effect.tapCause(() => Effect.sync(() => progress.stop(t("Authentication failed"), 1))))
   yield* Effect.addFinalizer(() =>
     request(() =>
       client.integration.command.cancel(
@@ -280,10 +286,10 @@ const commandLogin = Effect.fn("cli.auth.login.command")(function* (
       ),
     ).pipe(Effect.ignore),
   )
-  progress.stop("Authentication command started")
+  progress.stop(t("Authentication command started"))
   // The status message accumulates the command's stderr; print each completed line once.
   let printed = 0
-  log.step("Waiting for authentication command...")
+  log.step(t("Waiting for authentication command..."))
   const status = yield* waitForCommand(client, integration.id, started.data.attemptID, (message) => {
     const end = message.lastIndexOf("\n") + 1
     if (end <= printed) return
@@ -296,7 +302,7 @@ const commandLogin = Effect.fn("cli.auth.login.command")(function* (
     return
   }
   if (status.status === "failed") yield* Effect.fail(new Error(status.message))
-  yield* Effect.fail(new Error("Authentication expired"))
+  yield* Effect.fail(new Error(t("Authentication expired")))
 })
 
 export const connectedMessage = Effect.fn("cli.auth.login.connected")(function* (
@@ -312,9 +318,9 @@ export const connectedMessage = Effect.fn("cli.auth.login.connected")(function* 
   )
   const credential = updated?.connections.find((connection) => connection.type === "credential")
   if (!credential?.label || credential.label === "default" || credential.label === integration.name) {
-    return `Connected to ${integration.name}`
+    return `${t("Connected to")} ${integration.name}`
   }
-  return `Connected to ${integration.name} (${credential.label})`
+  return `${t("Connected to")} ${integration.name} (${credential.label})`
 })
 
 // Hands the redirect URL to the attempt, which still settles through its status; a rejected paste asks again.
@@ -326,8 +332,8 @@ const pasteRedirect = Effect.fn("cli.auth.login.oauth.paste")(function* (
   while (true) {
     const code = yield* prompt<string>((signal) =>
       text({
-        message: "If the browser can't reach this machine, paste the URL it was redirected to",
-        validate: (value) => (!value ? "Required" : undefined),
+        message: t("If the browser can't reach this machine, paste the URL it was redirected to"),
+        validate: (value) => (!value ? t("Required") : undefined),
         signal,
       }),
     )

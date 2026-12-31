@@ -1,3 +1,5 @@
+import { vietnamese } from "@opencode/util/terminal-language"
+import { t } from "../../../ui/i18n"
 import { intro, outro, spinner } from "@clack/prompts"
 import { Effect, Option } from "effect"
 import { Commands } from "../../commands"
@@ -16,15 +18,12 @@ export default Runtime.handler(
   ),
 )
 
-const switchAccount = Effect.fn("cli.auth.switch.run")(function* (input: {
-  target?: string
-  credential?: string
-}) {
+const switchAccount = Effect.fn("cli.auth.switch.run")(function* (input: { target?: string; credential?: string }) {
   if (!input.target)
-    yield* requireInteractive("Pass an integration ID or name when running without an interactive terminal")
+    yield* requireInteractive(t("Pass an integration ID or name when running without an interactive terminal"))
   if (!input.credential)
-    yield* requireInteractive("Pass a credential ID or label when running without an interactive terminal")
-  intro("Switch account")
+    yield* requireInteractive(t("Pass a credential ID or label when running without an interactive terminal"))
+  intro(t("Switch account"))
   const client = yield* createClient()
   const integrations = yield* loadIntegrations(client)
   const integration = yield* chooseIntegration(integrations, input.target)
@@ -34,10 +33,16 @@ const switchAccount = Effect.fn("cli.auth.switch.run")(function* (input: {
   )
   const label = credential?.type === "credential" ? credential.label : credentialID
   const progress = spinner()
-  progress.start("Switching account...")
+  progress.start(t("Switching account..."))
   yield* request((signal) => client.credential.activate({ credentialID }, { signal })).pipe(
-    Effect.tap(() => Effect.sync(() => progress.stop(`Switched ${integration.name} to ${label}`))),
-    Effect.tapCause(() => Effect.sync(() => progress.stop("Failed to switch account", 1))),
+    Effect.tap(() =>
+      Effect.sync(() =>
+        progress.stop(
+          vietnamese ? `Đã chuyển ${integration.name} sang ${label}` : `Switched ${integration.name} to ${label}`,
+        ),
+      ),
+    ),
+    Effect.tapCause(() => Effect.sync(() => progress.stop(t("Failed to switch account"), 1))),
   )
-  outro("Done")
+  outro(t("Done"))
 })
